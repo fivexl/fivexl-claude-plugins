@@ -1,0 +1,8 @@
+{
+  "name": "fivexl-mcp",
+  "description": "Skills for connecting Claude Code to remote MCP servers and for reviewing FivexL Terraform modules",
+  "version": "0.1.0",
+  "author": {
+    "name": "FivexL"
+  }
+}
