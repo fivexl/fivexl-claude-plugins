@@ -23,7 +23,8 @@ Update with `claude plugin marketplace update fivexl-plugins`.
 | `fivexl-dev` | `review-terraform-module` | Read-only review of a Terraform module against FivexL conventions (layout, pre-commit, CI, README, security, registry readiness) |
 | `fivexl-dev` | `fivexl-git-workflow` | Branch per change, commit title format, signed commits, pre-commit, SemVer release tags |
 
-The checklists come from FivexL's public Terraform repositories and the `AGENTS.md` of `terraform-aws-sso-elevator`. Treat points marked "(check)" as unconfirmed until the team agrees.
+These three skills work and can be installed and used today. They are first versions: more skills, including FivexL's existing ones, will be added.
+The checklists in the two `fivexl-dev` skills come from FivexL's public Terraform repositories and the `AGENTS.md` of `terraform-aws-sso-elevator`. Treat points marked "(check)" as unconfirmed until the team agrees.
 
 ## Skills and prompts
 Claude Code treats a reusable prompt as a skill: put it in `skills/<name>/SKILL.md` and it can be run by name (`/<plugin>:<name>`).
@@ -37,8 +38,8 @@ plugins/<plugin-name>/
   skills/<skill-name>/SKILL.md       one skill: name and description in the header, instructions below
 ```
 
-## Writing a skill (house style)
-Modelled on FivexL's own `request-aws-access` skill in `terraform-aws-sso-elevator`:
+## Writing a skill (guidelines for authors)
+This section is for people who write skills; it is not a skill itself. The style follows FivexL's own `request-aws-access` skill in `terraform-aws-sso-elevator`, which is not part of this store yet:
 - The `description` says what it does **and when to use it**; that is how Claude decides to load it.
 - Start with the preconditions to check; stop at the first one that fails and tell the user.
 - Never guess values (addresses, account ids, names). Ask.
@@ -53,7 +54,3 @@ Modelled on FivexL's own `request-aws-access` skill in `terraform-aws-sso-elevat
 3. Check: `claude plugin validate .`
 4. Try locally: `claude plugin marketplace add ./` then `claude plugin install <plugin>@fivexl-plugins`.
 5. Raise the `version` in `plugin.json` when you change a plugin, so installed copies update.
-
-## Ideas (not built)
-- Bundle an MCP server in a plugin (`.mcp.json` with the remote address) so installing the plugin also adds the connector.
-- A skill for requesting AWS access with the `elevator` CLI (already exists in the sso-elevator repository; move it here).
