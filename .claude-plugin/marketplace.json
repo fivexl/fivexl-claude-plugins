@@ -1,6 +1,6 @@
 {
   "name": "fivexl-plugins",
-  "description": "FivexL's private marketplace for Claude Code: skills and prompts for working with MCP servers and Terraform modules",
+  "description": "FivexL's private marketplace for Claude Code: skills and prompts for MCP servers, Terraform modules and day-to-day development",
   "owner": {
     "name": "FivexL"
   },
@@ -8,7 +8,12 @@
     {
       "name": "fivexl-mcp",
       "source": "./plugins/fivexl-mcp",
-      "description": "Connect Claude Code to remote MCP servers (AgentCore Gateway with Cognito login) and review FivexL Terraform modules"
+      "description": "Connect Claude Code to remote MCP servers (AgentCore Gateway with Cognito login)"
+    },
+    {
+      "name": "fivexl-dev",
+      "source": "./plugins/fivexl-dev",
+      "description": "Review Terraform modules against FivexL conventions; FivexL git and release workflow"
     }
   ]
 }

@@ -2,45 +2,58 @@
 
 A private plugin marketplace for Claude Code. It holds FivexL's skills and prompts so the whole team installs and updates them from one place.
 
-> Work in progress (first version, 5 November 2026). Layout follows Claude Code's plugin marketplace documentation.
+> Work in progress (first version, 9 November 2026). Layout follows Claude Code's plugin marketplace documentation.
 
 ## Use it (team members)
 Add the marketplace once, then install what you need:
 ```
 claude plugin marketplace add <owner>/fivexl-claude-plugins
 claude plugin install fivexl-mcp@fivexl-plugins
+claude plugin install fivexl-dev@fivexl-plugins
 ```
-Inside Claude Code the same works as `/plugin marketplace add ...` and `/plugin install fivexl-mcp@fivexl-plugins`.
-Skills are then available with the plugin name as prefix, for example `/fivexl-mcp:connect-mcp-gateway`.
-The repository is private, so git must be able to read it (your normal GitHub login for the organisation is enough).
+Inside Claude Code the same works as `/plugin marketplace add ...` and `/plugin install <plugin>@fivexl-plugins`.
+A skill runs by name with the plugin as prefix, for example `/fivexl-mcp:connect-mcp-gateway`, and Claude also uses it by itself when the task matches its description.
+The repository is private, so git must be able to read it (your normal GitHub login is enough).
 Update with `claude plugin marketplace update fivexl-plugins`.
 
 ## What is in it
-| Plugin | Skills | Purpose |
+| Plugin | Skill | What it does |
 |---|---|---|
-| `fivexl-mcp` | `connect-mcp-gateway`, `review-terraform-module` | Connect Claude Code to a remote MCP server (AgentCore Gateway with Cognito login); review a Terraform module against FivexL's conventions |
+| `fivexl-mcp` | `connect-mcp-gateway` | Connect Claude Code (or Cursor) to a remote MCP server with OAuth login, such as an AgentCore Gateway with Cognito. Checks first, asks before changing settings, explains the usual login problems |
+| `fivexl-dev` | `review-terraform-module` | Read-only review of a Terraform module against FivexL conventions (layout, pre-commit, CI, README, security, registry readiness) |
+| `fivexl-dev` | `fivexl-git-workflow` | Branch per change, commit title format, signed commits, pre-commit, SemVer release tags |
+
+The checklists come from FivexL's public Terraform repositories and the `AGENTS.md` of `terraform-aws-sso-elevator`. Treat points marked "(check)" as unconfirmed until the team agrees.
+
+## Skills and prompts
+Claude Code treats a reusable prompt as a skill: put it in `skills/<name>/SKILL.md` and it can be run by name (`/<plugin>:<name>`).
+The older `commands/` folder still works but new prompts should be skills. A skill can also carry helper files next to `SKILL.md`.
 
 ## Layout
 ```
 .claude-plugin/marketplace.json      the catalogue: name, owner, list of plugins
 plugins/<plugin-name>/
   .claude-plugin/plugin.json         name, description, version
-  skills/<skill-name>/SKILL.md       one skill: a name and description in the header, instructions below
+  skills/<skill-name>/SKILL.md       one skill: name and description in the header, instructions below
 ```
 
-## Add a skill
-1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md` with a header (`name`, `description`) and the instructions.
-   The description decides when Claude uses the skill, so say what it does and when to use it.
-2. Add a new plugin only if the skill does not belong to an existing one: create `plugins/<new-plugin>/.claude-plugin/plugin.json`
-   and add an entry to `.claude-plugin/marketplace.json` (`name` and `source`; the plugin name must match its `plugin.json`).
-3. Check it: `claude plugin validate .`
-4. Try it locally before pushing: `claude plugin marketplace add ./` then `claude plugin install <plugin>@fivexl-plugins`.
+## Writing a skill (house style)
+Modelled on FivexL's own `request-aws-access` skill in `terraform-aws-sso-elevator`:
+- The `description` says what it does **and when to use it**; that is how Claude decides to load it.
+- Start with the preconditions to check; stop at the first one that fails and tell the user.
+- Never guess values (addresses, account ids, names). Ask.
+- For anything with side effects (changing settings, pushing, requesting access) show the exact command and get the user's yes first.
+- Give results as a table: what the user sees, what it means, what to do.
+- One skill, one task. No secrets, tokens, customer names or account ids.
+
+## Add or move a skill
+1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md`. Make a new plugin only if it does not belong to an existing one
+   (`plugins/<new>/.claude-plugin/plugin.json` plus an entry in `.claude-plugin/marketplace.json`; the entry `name` must equal the manifest `name`).
+2. To move an existing skill, copy its folder (the one with `SKILL.md` and any helper files) and keep its name.
+3. Check: `claude plugin validate .`
+4. Try locally: `claude plugin marketplace add ./` then `claude plugin install <plugin>@fivexl-plugins`.
 5. Raise the `version` in `plugin.json` when you change a plugin, so installed copies update.
 
-## Move existing skills here
-Copy each existing skill folder (the one with `SKILL.md`) into `plugins/<plugin>/skills/`, keep its name, and validate.
-Skills that need helper files (scripts, templates) keep them next to `SKILL.md`.
-
-## Rules
-- Never put secrets, tokens, customer names or account IDs in skills or prompts.
-- Keep a skill small and about one task.
+## Ideas (not built)
+- Bundle an MCP server in a plugin (`.mcp.json` with the remote address) so installing the plugin also adds the connector.
+- A skill for requesting AWS access with the `elevator` CLI (already exists in the sso-elevator repository; move it here).

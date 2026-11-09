@@ -1,7 +1,7 @@
 {
   "name": "fivexl-mcp",
-  "description": "Skills for connecting Claude Code to remote MCP servers and for reviewing FivexL Terraform modules",
-  "version": "0.1.0",
+  "description": "Connect Claude Code to FivexL's remote MCP servers (AgentCore Gateway with Cognito login)",
+  "version": "0.2.0",
   "author": {
     "name": "FivexL"
   }
