@@ -13,7 +13,7 @@ claude plugin install fivexl-dev@fivexl-plugins
 ```
 Inside Claude Code the same works as `/plugin marketplace add ...` and `/plugin install <plugin>@fivexl-plugins`.
 A skill runs by name with the plugin as prefix, for example `/fivexl-mcp:connect-mcp-gateway`, and Claude also uses it by itself when the task matches its description.
-The repository is private, so git must be able to read it (your normal GitHub login is enough).
+The repository is private, so git on your machine must be able to read it (you must have access to the repository and be logged in to GitHub; see Claude Code's documentation "Host and maintain a marketplace" for private repositories).
 Update with `claude plugin marketplace update fivexl-plugins`.
 
 ## What is in it

@@ -26,12 +26,13 @@ Check the git history for state files, `.tfvars` with values, keys or secrets (`
 - `SECURITY.md`; `CHANGELOG.md` once there are releases; `UPGRADE-*.md` for breaking changes.
 
 **Before every commit (`.pre-commit-config.yaml`)**
-- `codespell`, `terraform_fmt`, `terraform_validate`, `terraform_tflint`, `terraform_docs` (keeps the inputs and outputs tables in the README current), `terraform_trivy`.
-- Python: `ruff` and a syntax check. Run with `git add . && pre-commit run -a`.
+- As in sso-elevator: `codespell`, `terraform_fmt`, `terraform_validate`, `terraform_tflint`, `terraform_docs` (keeps the inputs and outputs tables in the README current), `terraform_trivy`.
+- Python (sso-elevator): `ruff` and a syntax check. Run with `git add . && pre-commit run -a`.
 
 **CI (`.github/workflows`)**
-- A `base` workflow on push and pull request to `main` that runs the same checks. Other FivexL modules call `fivexl/github-reusable-workflows`
-  (`terraform-job.yml`, `python-job.yml`) instead of copying steps. Third-party actions pinned to a commit.
+- A `base` workflow on push and pull request to `main` that runs the same checks. cloudtrail-to-slack calls the shared workflows in
+  `fivexl/github-reusable-workflows` (`terraform-job.yml`, `python-job.yml`); sso-elevator has its own `base.yml`. Prefer the shared ones where they fit.
+  In sso-elevator third-party actions are pinned to a commit.
 
 **README**
 - FivexL header and banner, table of contents, why the module exists, usage, example, known limitations, generated Terraform specs
