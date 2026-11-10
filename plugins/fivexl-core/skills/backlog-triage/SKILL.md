@@ -189,7 +189,10 @@ Ask for one reply over the whole table, for example `go, except acme/api#135 kee
 not trim`. End the turn. Apply the overrides to the table. Ask again only when an override names a row
 you cannot resolve or an action that does not exist.
 
-**Done when** every row has an approved action.
+If the operator declines every row ("stop", "no"), change nothing on GitHub: skip to step 11 item 5 to remove the
+trees, say that nothing was changed, and end.
+
+**Done when** every row has an approved action, or the operator declined all of them and the trees are removed.
 
 ## 11. Execute
 

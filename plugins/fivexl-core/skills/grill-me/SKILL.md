@@ -84,7 +84,7 @@ Overwrite `/tmp/fivexl-grill-<uuid>.md` with the final plan, in plain prose:
 Then stop. Report the chosen approach, the confirmed constraints and the unresolved items. The plan file is the input of `implement-plan` (it reads it in step 3 of the loop) and of `handoff`. Ask which next step to take:
 
 ```
-implement-plan <plan-path>   autonomous implementation of the plan
+implement-plan <plan-path>   implement the plan in waves, after your go
 handoff                      handoff doc for another agent, pointing at the plan
 create-issue                 file the plan on GitHub
 keep grilling                branches still open
