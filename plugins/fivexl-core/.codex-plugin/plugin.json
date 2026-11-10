@@ -1,0 +1,19 @@
+{
+  "name": "fivexl-core",
+  "version": "0.1.0",
+  "description": "FivexL's shared plan, build and review loop for AI coding agents: backlog triage and more, generic for any project",
+  "author": {
+    "name": "FivexL"
+  },
+  "keywords": ["agents", "skills", "backlog", "workflow"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "FivexL Core",
+    "shortDescription": "Shared FivexL coding loop skills",
+    "longDescription": "The loop skills every project can use: sweep and cluster the issue backlog, with more steps (align, hand off, review, wrap up) to follow.",
+    "developerName": "FivexL",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "defaultPrompt": ["Triage the open issues in this repo."]
+  }
+}

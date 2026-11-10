@@ -1,56 +1,79 @@
 # fivexl-claude-plugins
 
-FivexL's private plugin marketplace for [Claude Code](https://code.claude.com). It is the one place for the team's skills and prompts:
+FivexL's private plugin marketplace for [Claude Code](https://code.claude.com) and Codex. It is the one place for the team's skills and prompts:
 install once, get updates, and use the same practices everywhere.
 
 ## Quick start
-Add the marketplace once, then install the plugins you need:
+Add the marketplace once, then install the plugins you need.
+
+**Claude Code**
 ```
 claude plugin marketplace add fivexl/fivexl-claude-plugins
+claude plugin install fivexl-core@fivexl-plugins
 claude plugin install fivexl-mcp@fivexl-plugins
 claude plugin install fivexl-dev@fivexl-plugins
 ```
 Inside Claude Code the same works as `/plugin marketplace add ...` and `/plugin install <plugin>@fivexl-plugins`.
 Update later with `claude plugin marketplace update fivexl-plugins`.
 
+**Codex:** the repository also carries a Codex marketplace (`.agents/plugins/marketplace.json`) and a Codex manifest in every plugin
+(`.codex-plugin/plugin.json`). It follows the format of an existing team marketplace and is not yet tested in Codex.
+
 The repository is private, so git on your machine must be able to read it (you need access to the repository and a GitHub login;
 see Claude Code's documentation, "Host and maintain a marketplace", for private repositories).
 
 ## Available plugins
 Claude loads a skill by itself when your task matches its description, or you can run it by name as `/<plugin>:<skill>`.
+Skills marked "you run it" only run when you type them.
 
 | Plugin | Skill | What it does |
 |---|---|---|
+| `fivexl-core` | `backlog-triage` (you run it) | Loop step 1. Sweeps open GitHub issues for ones already fixed, obsolete, duplicated or in the wrong repo, groups the rest into clusters of related work, ranks them, and acts after one approval |
 | `fivexl-mcp` | `connect-mcp-gateway` | Connect Claude Code (or Cursor) to a remote MCP server with OAuth login, such as an AgentCore Gateway with Cognito. Checks the address, asks before changing settings, explains the usual login problems |
 | `fivexl-dev` | `review-terraform-module` | Read-only review of a Terraform module against FivexL conventions: layout, pre-commit, CI, README, security, registry readiness |
 | `fivexl-dev` | `fivexl-git-workflow` | Branch per change, commit title format, signed commits, pre-commit, SemVer release tags |
 
-These are the first skills. More will be added, including FivexL's existing ones.
-The checklists in the two `fivexl-dev` skills come from FivexL's public Terraform repositories and the `AGENTS.md` of `terraform-aws-sso-elevator`;
-points marked "(check)" are not confirmed by the team yet.
+## The loop (roadmap for `fivexl-core`)
+One loop for every change. Each step is a skill, and the output of a step feeds the next. The skills are written to work for any project:
+no organisation or infrastructure names, **Claude Code as the main tool and Codex as the independent second opinion**.
+
+| Step | What happens | Skill | Status |
+|---|---|---|---|
+| 1. Issues | Read the backlog, drop what is done or obsolete, group related issues | `backlog-triage` | Done |
+| 2. Align | Interview the operator one question at a time until the plan is clear; write the plan to a file | `grill-me`, `explain-change` | To do |
+| 2b. Hand off | Compact the conversation into a file so a fresh session continues without dragging a long context | `handoff` | To do |
+| 3. Implement | Agents build the plan, each in its own git worktree | (uses the plan file) | To do |
+| 4. Review | Independent reviews by lenses plus another model (Codex) that never saw the conversation | `cross-review`, `codex` | To do |
+| 5. Follow-ups | Merge, close issues, clean up, and file the loose ends as new issues; the next round starts from them | `wrap-up`, `create-issue`, `pr` | To do |
+| Feedback | When a skill wastes effort, file an improvement issue back to this repository | `report-improvement` | To do |
 
 ## How it is organised
 ```
-.claude-plugin/marketplace.json      the catalogue: name, owner, list of plugins
+.claude-plugin/marketplace.json      Claude Code catalogue: name, owner, list of plugins
+.agents/plugins/marketplace.json     Codex catalogue
 plugins/<plugin-name>/
-  .claude-plugin/plugin.json         name, description, version
+  .claude-plugin/plugin.json         Claude Code manifest: name, description, version
+  .codex-plugin/plugin.json          Codex manifest
   skills/<skill-name>/SKILL.md       one skill: name and description in the header, instructions below
+  skills/references/                 shared helper files that several skills of the plugin read
 ```
 A marketplace lists plugins, and a plugin bundles skills. A reusable prompt is written as a skill too: Claude Code treats `skills/<name>/SKILL.md` as
-something that can be run by name. A skill can keep helper files (scripts, templates) next to its `SKILL.md`.
+something that can be run by name. A skill can keep helper files (briefs, scripts, templates) next to its `SKILL.md`.
+Both tools read the same `skills/` folder, so a skill is written once.
 
 ## Contributing
 
 ### Add a skill
 1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md`. Add a new plugin only if the skill does not belong to an existing one:
-   `plugins/<new>/.claude-plugin/plugin.json` plus an entry in `.claude-plugin/marketplace.json` (the entry `name` must equal the manifest `name`).
+   `plugins/<new>/.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, plus an entry in both marketplace files (the entry `name` must equal the manifest `name`).
 2. Validate: `claude plugin validate .`
 3. Try it locally: `claude plugin marketplace add ./` then `claude plugin install <plugin>@fivexl-plugins`.
-4. Raise the `version` in the plugin's `plugin.json`, so installed copies update.
+4. Raise the `version` in the plugin's manifests (the same number in both), so installed copies update.
 5. Open a pull request.
 
 ### Move an existing skill
 Copy the skill's folder (the one with `SKILL.md` and any helper files) into `plugins/<plugin>/skills/`, keep its name, and validate.
+Remove references to one project's organisation, infrastructure and tools; a skill here must work in any repository.
 
 ### Writing guidelines
 The style follows the `request-aws-access` skill in `terraform-aws-sso-elevator`:
@@ -60,3 +83,6 @@ The style follows the `request-aws-access` skill in `terraform-aws-sso-elevator`
 - For anything with side effects (changing settings, pushing, requesting access), show the exact command and get the user's yes first.
 - Give results as a table: what the user sees, what it means, what to do.
 - One skill, one task. No secrets, tokens, customer names or account ids.
+
+## Credits
+The loop skills are adapted from a team plugin shared inside the company (see [NOTICE.md](NOTICE.md)).

@@ -1,0 +1,8 @@
+{
+  "name": "fivexl-core",
+  "description": "FivexL's shared plan, build and review loop for AI coding agents: backlog triage and more, generic for any project",
+  "version": "0.1.0",
+  "author": {
+    "name": "FivexL"
+  }
+}
