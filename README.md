@@ -29,23 +29,37 @@ Skills marked "you run it" only run when you type them.
 | Plugin | Skill | What it does |
 |---|---|---|
 | `fivexl-core` | `backlog-triage` (you run it) | Loop step 1. Sweeps open GitHub issues for ones already fixed, obsolete, duplicated or in the wrong repo, groups the rest into clusters of related work, ranks them, and acts after one approval |
+| `fivexl-core` | `grill-me` (you run it) | Loop step 2. Interviews you one question at a time, with a recommended answer each, researches what it can itself, has another model hunt for gaps, and ends with a plan file |
+| `fivexl-core` | `explain-change` | Explains a plan, diff or PR in plain terms (the problem, today, after, what changes for users) and checks that it matches your intent |
+| `fivexl-core` | `handoff` | Writes a hand-off document so a fresh session continues without dragging a long conversation along |
+| `fivexl-core` | `implement-plan` (you run it) | Loop step 3. Splits the plan into tasks, builds each in its own git worktree with helper agents, gates each wave with a read-only reviewer, merges onto one run branch |
+| `fivexl-core` | `cross-review` | Loop step 4. Reviews the change with 1 to 3 lenses chosen to fit it, plus an independent read by Codex, and applies the behaviour-preserving fixes |
+| `fivexl-core` | `codex` | Asks the Codex CLI for a read-only second opinion from a model that never saw the conversation |
+| `fivexl-core` | `wrap-up` (you run it) | Loop step 5. Merges the reviewed PRs, updates their issues, cleans worktrees and branches, and finds the loose ends to file as issues |
+| `fivexl-core` | `create-issue`, `pr` (you run them) | Create an issue with codebase analysis and duplicate checks; create a pull request with quality checks and CI iteration |
+| `fivexl-core` | `report-improvement` | Files a skill improvement idea as an issue in this repository, unattended, with a duplicate check |
+| `fivexl-core` | `writing-great-skills` (you run it) | The guide for writing and editing skills well |
 | `fivexl-mcp` | `connect-mcp-gateway` | Connect Claude Code (or Cursor) to a remote MCP server with OAuth login, such as an AgentCore Gateway with Cognito. Checks the address, asks before changing settings, explains the usual login problems |
 | `fivexl-dev` | `review-terraform-module` | Read-only review of a Terraform module against FivexL conventions: layout, pre-commit, CI, README, security, registry readiness |
 | `fivexl-dev` | `fivexl-git-workflow` | Branch per change, commit title format, signed commits, pre-commit, SemVer release tags |
 
-## The loop (roadmap for `fivexl-core`)
+## The loop (`fivexl-core`)
 One loop for every change. Each step is a skill, and the output of a step feeds the next. The skills are written to work for any project:
 no organisation or infrastructure names, **Claude Code as the main tool and Codex as the independent second opinion**.
+This is the first version of all of them: try them on real work and report what wastes effort with `report-improvement`.
 
-| Step | What happens | Skill | Status |
-|---|---|---|---|
-| 1. Issues | Read the backlog, drop what is done or obsolete, group related issues | `backlog-triage` | Done |
-| 2. Align | Interview the operator one question at a time until the plan is clear; write the plan to a file | `grill-me`, `explain-change` | To do |
-| 2b. Hand off | Compact the conversation into a file so a fresh session continues without dragging a long context | `handoff` | To do |
-| 3. Implement | Agents build the plan, each in its own git worktree | (uses the plan file) | To do |
-| 4. Review | Independent reviews by lenses plus another model (Codex) that never saw the conversation | `cross-review`, `codex` | To do |
-| 5. Follow-ups | Merge, close issues, clean up, and file the loose ends as new issues; the next round starts from them | `wrap-up`, `create-issue`, `pr` | To do |
-| Feedback | When a skill wastes effort, file an improvement issue back to this repository | `report-improvement` | To do |
+| Step | What happens | Skill |
+|---|---|---|
+| 1. Issues | Read the backlog, drop what is done or obsolete, group related issues | `backlog-triage` |
+| 2. Align | Interview the operator one question at a time until the plan is clear; write the plan to a file | `grill-me`, `explain-change` |
+| 2b. Hand off | Compact the conversation into a file so a fresh session continues without dragging a long context | `handoff` |
+| 3. Implement | Agents build the plan, each in its own git worktree | `implement-plan` |
+| 4. Review | Independent reviews by lenses plus another model (Codex) that never saw the conversation | `cross-review`, `codex` |
+| 5. Follow-ups | Merge, close issues, clean up, and file the loose ends as new issues; the next round starts from them | `wrap-up`, `create-issue`, `pr` |
+| Feedback | When a skill wastes effort, file an improvement issue back to this repository | `report-improvement` |
+
+`implement-plan` is a simpler replacement for the original team's automated runner: it works in waves and needs the operator's go at the start.
+Codex is optional: when its command-line tool is missing, the independent read is skipped and said so, and a labelled in-session reviewer stands in.
 
 ## How it is organised
 ```

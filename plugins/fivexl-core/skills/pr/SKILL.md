@@ -1,0 +1,199 @@
+---
+name: pr
+description: >-
+  Pull request: create a PR with quality checks, signed commits where the repo asks for them, GitHub
+  CLI workflow, and CI iteration. Use when /pr is invoked or the user explicitly asks for a PR or merge
+  workflow.
+disable-model-invocation: true
+---
+
+# Pull request workflow
+
+Create a pull request following the complete quality workflow.
+
+Follow these steps precisely. Before running any shell recipe, read
+[worktree-safe shell](../references/worktree-safe-shell.md): every recipe here follows it. Every `gh`
+command, `git push` and signed commit may need network or signing-agent access.
+
+## 1. Run pre-commit hooks
+
+- If `.pre-commit-config.yaml` does not exist in the repo root, skip this step.
+- Otherwise run `pre-commit run --all-files`, fix any failure, and re-run until all hooks pass.
+
+**Done when** hooks pass or the step was skipped.
+
+## 2. Run tests
+
+- Look for test commands in the repo's instruction files (`AGENTS.md`, `CLAUDE.md`, `README.md`, or
+  similar).
+- If none exist, detect the project type and run the usual tests (`pytest`, `npm test`, `cargo test`,
+  `make test`, `terraform test` and so on).
+- Fix failures and re-run until all pass. If there are no tests, say so.
+
+**Done when** tests pass, or the lack of tests is noted.
+
+## 3. Review the diff and stage intentional changes
+
+- `git diff` and `git diff --cached` to review everything; `git status --short` to list every changed,
+  untracked, staged and unstaged file.
+- Make sure every change to be included is intentional and correct.
+- Do not stage ambiguous or unrelated files; ask the user before including them.
+- Unstage anything that should not go in: `git restore --staged <files>`. Stage the rest:
+  `git add <files>`.
+
+**Done when** the staged diff holds only intentional PR content and every excluded change is noted.
+
+## 4. Ensure the correct branch
+
+Run `git branch --show-current`. On a feature branch, continue.
+
+On `main` or `master`, never commit or push there. Which move replaces it depends on the project:
+- **The repo's instructions mandate a worktree**: stop and ask, naming both options. A worktree branches
+  fresh from `origin/<default-branch>`, so the staged work does not follow; `git checkout -b` carries it over
+  but branches the primary checkout, which that mandate forbids. Neither is this skill's call.
+- **No such mandate**: `git checkout -b <descriptive-branch-name>`, which keeps the staged changes.
+
+Name the branch after the change (for example `feature/add-user-auth`, `fix/login-bug`).
+
+## 5. Create the commit
+
+Write a detailed message in plain, direct English with the file-writing tool to
+`/tmp/fivexl-commit-<uuid>.md`:
+
+```markdown
+<type>: <short summary>
+
+<detailed description of changes>
+
+- Point 1 about changes
+- Point 2 about changes
+```
+
+Types: feat, fix, docs, style, refactor, test, chore. Follow the repo's own commit convention if it has one.
+
+**Signing.** If the repo asks for signed commits (its instructions say so, or `git config commit.gpgsign`
+reads `true`), commit with `-S`:
+```bash
+git commit -S -F /tmp/fivexl-commit-<uuid>.md
+```
+If signing is not configured or fails, stop and tell the user what is missing (key, agent). Never commit
+unsigned in a repo that requires signing, and never bypass signing to get past an error. If the repo does
+not ask for signing, commit with `git commit -F <file>`.
+
+**Done when** the commit exists (signed where required).
+
+## 6. Push to remote
+
+Push with the branch name Step 4 printed:
+```bash
+git push -u origin <branch>
+```
+If the branch already exists remotely, `git push`. Never force-push.
+
+## 7. Create the pull request
+
+- Carry closing keywords into the body: collect every `Closes|Fixes|Resolves #N` from
+  `git log --format=%B origin/<default-branch>..HEAD`, same-repo references only, de-duplicated, and add each
+  to the end of the body, keeping any text already there. Skip an issue whose
+  `gh issue view <n> --json state,stateReason` reads `stateReason` `REOPENED`: a human reopened it, and
+  copying the keyword would re-close it at merge.
+- Write the description in plain, direct English with the file-writing tool to
+  `/tmp/fivexl-pr-<uuid>.md`:
+  ```markdown
+  ## Summary
+  <Brief description of what this PR does>
+
+  ## Changes
+  - Change 1
+  - Change 2
+
+  ## Testing
+  - How the changes were tested
+
+  ## Checklist
+  - [ ] Tests pass
+  - [ ] Pre-commit hooks pass
+  - [ ] Code has been reviewed
+  ```
+  Use the repo's PR template instead if it has one.
+- Create the PR from the file (add `--draft` if needed):
+  ```bash
+  gh pr create --title "<PR title>" --body-file /tmp/fivexl-pr-<uuid>.md
+  ```
+
+**Done when** the PR URL is recorded.
+
+## 8. Wait for CI and check results
+
+- If the repo has no CI configuration (`.github/workflows/`, `.gitlab-ci.yml`, `.circleci/`, `Jenkinsfile`,
+  `.travis.yml`), skip waiting and go to step 10.
+- Otherwise wait for checks, then take the verdict from JSON. A shell hook may rewrite `gh pr checks` text
+  into pass/fail counts that cannot express `cancelled`, `skipped`, `neutral` or `timed_out`, so use
+  `--watch` to wait and `statusCheckRollup` to decide:
+  ```bash
+  gh pr checks --watch
+  ```
+  ```bash
+  gh pr view --json statusCheckRollup
+  ```
+  Read each entry's name (`name`, else `context`), `status`, and conclusion (`conclusion`, else `state`).
+- If CI fails, investigate: `gh run view <run-id> --log-failed`.
+- **Check for automated review comments**, which run on each commit:
+  ```bash
+  gh pr view --comments
+  ```
+  ```bash
+  gh api repos/{owner}/{repo}/pulls/{pr_number}/comments
+  ```
+  Read all feedback and address it. If anything needs fixing, go to step 9.
+
+## 9. Apply fixes and iterate
+
+If CI fails or automated reviewers left comments that need changes:
+1. Identify the failing check and read its logs, or read the comments.
+2. Fix the code.
+3. Re-run pre-commit hooks and tests.
+4. Commit the fixes as in step 5 (signed where required, message written to a file first) and push.
+5. Wait for CI again and re-read the verdict from `statusCheckRollup`, never from `gh pr checks` text.
+6. **Re-check for new automated review comments after every push.** Reviewers run on each commit and may
+   raise new points.
+
+Repeat **at most twice**, then report what is still open and stop. "Until no unresolved suggestions" is not
+an exit condition: the reviewer re-runs on every push and does not converge. It re-posts findings already
+fixed, rebased onto current line numbers, and raises new ones against files the push never touched.
+
+Before a comment earns another round, check it against what the push changed:
+```bash
+git diff --name-only <previous head sha> HEAD
+```
+- Against a file this push did not change: churn. Name it; do not chase it.
+- Already fixed in an earlier commit of this PR: answered by that commit. A line number is not evidence the
+  finding is still live.
+- Live, and against code this push changed: fix it, within the two-round bound.
+
+**Done when** CI is green and every remaining comment is addressed or named as churn.
+
+## 10. Merge or wait for reviews
+
+Ask the user: "All checks have passed. Merge now, or wait for human reviews?"
+
+- **Merge now** (if branch protection allows): confirm the strategy (squash, merge or rebase), then
+  ```bash
+  gh pr merge --squash
+  ```
+  **No `--delete-branch`.** With `delete_branch_on_merge` set, the remote branch is already gone, so the
+  flag's only remaining job is the local branch, which needs the default branch checked out and fails
+  whenever a worktree holds it. `gh` then exits non-zero on a merge that already landed, which reads like a
+  failed merge. Delete the local branch once the worktree is gone. Confirm the merge succeeded.
+- **Wait for reviews**: list likely reviewers from `git log -100 --format=%ae`, count the emails and show
+  the ten most active committers. Ask which to request, then
+  ```bash
+  gh pr edit --add-reviewer <username1>,<username2>
+  ```
+  and tell the user the PR is ready for review.
+
+Notes:
+- Use the `gh` CLI for GitHub operations.
+- Write commit messages and PR descriptions to a file and pass them with `-F` / `--body-file`.
+- Never commit directly to main/master, and never force-push.
+- Make sure all checks pass before requesting review.

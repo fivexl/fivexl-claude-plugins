@@ -8,7 +8,7 @@
     {
       "name": "fivexl-core",
       "source": "./plugins/fivexl-core",
-      "description": "The shared coding loop for any project: backlog triage, with align, hand off, review and wrap up to follow"
+      "description": "The shared coding loop for any project: triage, align, hand off, implement, review, wrap up, and report improvements"
     },
     {
       "name": "fivexl-mcp",
