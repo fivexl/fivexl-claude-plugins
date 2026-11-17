@@ -1,10 +1,12 @@
 {
   "name": "fivexl-core",
-  "version": "0.3.0",
+  "version": "0.1.0",
   "description": "FivexL's shared plan, build and review loop for AI coding agents, generic for any project: backlog triage, grill-me, handoff, implement, cross-review, wrap-up and feedback skills",
   "author": {
     "name": "FivexL"
   },
+  "homepage": "https://github.com/fivexl/fivexl-claude-plugins",
+  "repository": "https://github.com/fivexl/fivexl-claude-plugins",
   "keywords": [
     "agents",
     "skills",

@@ -9,6 +9,8 @@ argument-hint: "What will the next session be used for?"
 
 # Handoff
 
+> **Source & credit.** Adapted for FivexL from Matt Pocock's [`handoff`](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) skill (MIT, see NOTICE.md).
+
 Write a handoff document summarizing the current conversation so a fresh agent can continue the work. Save it to the temporary directory for the user's OS (`/tmp/fivexl-handoff-<uuid>.md`), not the current workspace, unless a calling skill names the target (see Background jobs). Write it in plain prose. Follow [worktree-safe shell](../references/worktree-safe-shell.md) for every command and read it before running one.
 
 If the user passed arguments, treat them as a description of what the next session will focus on and tailor the document accordingly.

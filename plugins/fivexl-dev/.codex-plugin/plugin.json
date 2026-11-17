@@ -5,7 +5,14 @@
   "author": {
     "name": "FivexL"
   },
-  "keywords": ["terraform", "review", "git", "release"],
+  "homepage": "https://github.com/fivexl/fivexl-claude-plugins",
+  "repository": "https://github.com/fivexl/fivexl-claude-plugins",
+  "keywords": [
+    "terraform",
+    "review",
+    "git",
+    "release"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "FivexL Dev",
@@ -13,7 +20,13 @@
     "longDescription": "Review a Terraform module against FivexL conventions and follow FivexL's git, commit and release workflow.",
     "developerName": "FivexL",
     "category": "Developer Tools",
-    "capabilities": ["Interactive", "Read", "Write"],
-    "defaultPrompt": ["Review this Terraform module."]
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Review this Terraform module."
+    ]
   }
 }

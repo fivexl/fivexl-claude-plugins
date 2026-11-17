@@ -6,20 +6,26 @@
   "plugins": [
     {
       "name": "fivexl-core",
-      "source": { "source": "local", "path": "./plugins/fivexl-core" },
-      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
-      "category": "Developer Tools"
-    },
-    {
-      "name": "fivexl-mcp",
-      "source": { "source": "local", "path": "./plugins/fivexl-mcp" },
-      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "source": {
+        "source": "local",
+        "path": "./plugins/fivexl-core"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
       "category": "Developer Tools"
     },
     {
       "name": "fivexl-dev",
-      "source": { "source": "local", "path": "./plugins/fivexl-dev" },
-      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "source": {
+        "source": "local",
+        "path": "./plugins/fivexl-dev"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
       "category": "Developer Tools"
     }
   ]

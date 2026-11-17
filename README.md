@@ -14,10 +14,15 @@ claude plugin install fivexl-mcp@fivexl-plugins
 claude plugin install fivexl-dev@fivexl-plugins
 ```
 Inside Claude Code the same works as `/plugin marketplace add ...` and `/plugin install <plugin>@fivexl-plugins`.
-Update later with `claude plugin marketplace update fivexl-plugins`.
+Update later with `claude plugin marketplace update fivexl-plugins`, then `claude plugin update <plugin>@fivexl-plugins`.
+Until the pull request that adds `fivexl-core` is merged, `main` does not contain it. To try the branch: `claude plugin marketplace add fivexl/fivexl-claude-plugins#feat/loop-backlog-triage`.
 
 **Codex:** the repository also carries a Codex marketplace (`.agents/plugins/marketplace.json`) and a Codex manifest in every plugin
-(`.codex-plugin/plugin.json`). It follows the format of an existing team marketplace and is not yet tested in Codex.
+(`.codex-plugin/plugin.json`). It follows the format of an existing team marketplace and is **not yet tested in Codex**. To try it, clone the repository and run `codex plugin marketplace add .`, then
+`codex plugin add fivexl-core@fivexl-plugins` (the commands follow the original team plugin's README).
+Some skills use Claude Code features (subagents, worktree tools): `cross-review`, `implement-plan`, `backlog-triage` and `wrap-up` may behave differently in Codex, and a Codex session that runs
+`cross-review` would consult Codex about its own work. `connect-mcp-gateway` is Claude Code only, so `fivexl-mcp` is not in the Codex catalogue. Codex may also ignore the "you run it" setting;
+Claude Code honours it.
 
 The repository is private, so git on your machine must be able to read it (you need access to the repository and a GitHub login;
 see Claude Code's documentation, "Host and maintain a marketplace", for private repositories).

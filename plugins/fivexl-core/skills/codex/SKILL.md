@@ -19,6 +19,13 @@ re-derives what this session already believes was not worth the call.
 
 Follow [worktree-safe shell](../references/worktree-safe-shell.md) for every command.
 
+## Consent: your code leaves the machine
+
+A Codex consult reads the folder it is pointed at and sends what it reads to OpenAI. Read-only stops it from writing, not from reading: it can read every file, including ignored and untracked
+ones such as `.env`. So, before the first consult in a session, say that once and ask, unless the operator has already agreed in this session. Always ask when the repository holds customer
+data or secrets, or the operator has said code must not leave. A "no" is treated like a missing CLI: the consult is skipped and the calling skill uses its labelled fallback.
+Point `-C` at the smallest folder that answers the question, not at the repository root, and pass the files that matter on stdin.
+
 ## Invocation
 
 ```bash

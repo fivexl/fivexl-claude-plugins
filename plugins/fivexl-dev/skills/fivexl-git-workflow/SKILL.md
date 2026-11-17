@@ -17,7 +17,7 @@ or contributing guide, **that one wins**. If unsure whether a rule applies here,
 - Commit everything at the end of each task.
 - Write each commit message and pull request description to a temp file with your file-writing tool (the OS temp directory, as an absolute path), and pass it:
   `git commit -S -F <file>`, `gh pr create --body-file <file>`. Do not use heredocs or `&&` chains: many agent shells refuse them. Use `git --no-pager` for log and diff so nothing opens a pager.
-- Before committing run `git add .` and then, as a separate command, `pre-commit run -a`. Hooks can rewrite files, so stage again afterwards. Then run the repository's tests, and re-run the full test suite after finishing a task.
+- Before committing stage the files you changed **by name** (not `git add .`, which can pick up secrets and stray files), then run `pre-commit run -a` as a separate command. Hooks can rewrite files, so stage again afterwards. Then run the repository's tests, and re-run the full test suite after finishing a task.
 
 ## Pushing and pull requests
 - Pushing a branch and opening a pull request is an outward-facing step: **show the user what will be pushed and wait for their yes.**

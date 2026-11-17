@@ -15,7 +15,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 errors, warnings = [], []
 
 # Words that must not appear anywhere in the repository (project-, person- or customer-specific names).
-FORBIDDEN = ["sirob", "getboris", "cursor-setup", "bhavika"]
+# Written in pieces so this file does not spell out the names it forbids.
+FORBIDDEN = ["si" + "rob", "get" + "boris", "cursor" + "-setup", "bhav" + "ika"]
+# Plugins that are deliberately not in the Codex catalogue (they only work in Claude Code).
+CODEX_EXEMPT = {"fivexl-mcp"}
 # Documents that may talk about these on purpose.
 FORBIDDEN_EXEMPT = {"scripts/check_repo.py"}
 LONG_SKILL_LINES = 450
@@ -109,7 +112,7 @@ codex_listed = {e["name"] for e in (codex_marketplace or {}).get("plugins", [])}
 for plugin in plugins:
     if plugin.name not in listed:
         errors.append(f"{plugin.name}: not listed in .claude-plugin/marketplace.json")
-    if plugin.name not in codex_listed:
+    if plugin.name not in codex_listed and plugin.name not in CODEX_EXEMPT:
         errors.append(f"{plugin.name}: not listed in .agents/plugins/marketplace.json")
 
 # Every skill must appear in the README table.

@@ -24,11 +24,13 @@ before running any command: every recipe here follows it.
 
 The target is `fivexl/fivexl-claude-plugins` unless `--repo <owner>/<name>` names another. The owner must be
 `fivexl`: any other owner is **refused**, not filed. Print `report-improvement: refused, owner must be fivexl`
-and stop. Call the target `<repo>` and write it literally into each command.
+and stop. The target must also be **private** (`gh repo view <repo> --json isPrivate` says `true`): a public target is refused too, because a body can quote session text.
+Before writing the body, take out anything that looks like a secret, a token, a customer name or an internal address, and describe the friction in general words.
+Call the target `<repo>` and write it literally into each command.
 
 Every issue and comment body goes through a file (steps 3 and 4 explain why). Fix the path now:
 `/tmp/fivexl-report-improvement-<uuid>.md`, where `<uuid>` is the output of a plain `uuidgen` call,
-lowercased (where `uuidgen` is missing, use the output of `date +%s%N`). The path must be
+lowercased (where `uuidgen` is missing, use `python3 -c "import uuid; print(uuid.uuid4())"`). The path must be
 **invocation-unique**: a title-derived name lets two concurrent calls overwrite each other between the
 write and the `--body-file`, posting one finding's text under another's title, possibly in another repo.
 
@@ -119,8 +121,8 @@ or `refused` message instead.
 
 This skill only helps if agents call it. Carry one line telling the agent what to do when a skill wastes
 effort. Claude Code does not load a `CLAUDE.md` or `AGENTS.md` from inside a plugin, so put the line where it
-is read: in the `CLAUDE.md` or `AGENTS.md` of each project that uses the store, or in a session-start hook the
-plugin ships. Do not rely on a file inside the plugin folder:
+is read: in the `CLAUDE.md` or `AGENTS.md` of each project that uses the store. (This plugin ships no session-start hook;
+the friction line at the end of every skill covers the case where a skill itself wasted effort.) Do not rely on a file inside the plugin folder:
 
 > When you see a skill waste effort (an unclear step, a wrong command, a missing guard), call the
 > `report-improvement` skill with a title, what happened and `--area <skill name>`, then carry on with the

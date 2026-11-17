@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Grill Me
 
+> **Source & credit.** Adapted for FivexL from Matt Pocock's [`grill-me`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me) and [`grilling`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) skills (MIT, see NOTICE.md). The interview methodology is his; the context-gathering prelude, the review lenses and the handoff terminus are tuned to the FivexL loop.
+
 > `/tmp/...` in this skill means the temp directory of the OS, as an absolute path (see [worktree-safe shell](../references/worktree-safe-shell.md), "Temp files").
 
 This skill interviews, then hands off. Alignment is its **terminus**, not a green light: reaching it ends your turn with a plan file and a question about which next step to take. Sliding from alignment into editing files is the one failure this skill exists to prevent.
@@ -53,7 +55,7 @@ When you judge that no open branches remain, what you have is a *candidate* alig
 
 4. **Run the lenses in parallel**, each pointed at the draft:
 
-   - **Gap hunter: the `codex` skill, always, and outside the count below.** What was never asked? Unresolved branches, unstated assumptions, success criteria nobody defined, decisions resting on an unexamined premise. This lens goes to Codex specifically because Codex did not sit through the interview: an in-session subagent inherits the very framing a gap hunter has to question. Pass the draft on stdin, since it sits outside the repo. If the `codex` CLI is missing, say the consult is skipped and run the lens as an in-session subagent, clearly labelled in the report as the fallback, so the operator knows the gap hunt came from inside the conversation.
+   - **Gap hunter: the `codex` skill, always, and outside the count below.** What was never asked? Unresolved branches, unstated assumptions, success criteria nobody defined, decisions resting on an unexamined premise. This lens goes to Codex specifically because Codex did not sit through the interview: an in-session subagent inherits the very framing a gap hunter has to question. Pass the draft on stdin, since it sits outside the repo. The consent note of the `codex` skill applies before the first Codex call. If the `codex` CLI is missing, say the consult is skipped and run the lens as an in-session subagent, clearly labelled in the report as the fallback, so the operator knows the gap hunt came from inside the conversation.
    - **1-3 review lenses, chosen to fit this plan**, run as read-only in-session subagents. Decide what this particular draft needs and brief each one yourself; if the operator names a count, honor it. Report which you picked and why. A plan that adds a paragraph to a README does not earn the panel that a plan touching four skills and an unattended merge button does. Past runs have drawn on codebase reality, failure modes and the simpler alternative: starting points, not a roster to work through.
 
    Lenses overlap: past the third, breadth mostly returns findings another lens already filed.
@@ -96,7 +98,6 @@ keep grilling                branches still open
 
 These are suggestions, and the operator may direct something else. What you must never do is treat their confirmation in step 3 as permission to start editing: alignment ends your turn. If the operator does direct implementation, the interview is over: say that you are leaving `grill-me`, and proceed outside it.
 
-Based on Matt Pocock's grill-me idea, expanded.
 
 ## If this skill wasted your time
 If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

@@ -106,7 +106,7 @@ gh issue view <n> -R <owner/repo> --json title,body,comments,state,updatedAt,url
 The guard: the output is JSON with a non-empty `title`. Use `--json`. Piped, `gh issue view --comments`
 prints only the comments, and nothing at all for an issue without any, with exit code 0. A fetch that
 fails the guard is re-fetched once, then goes to INCOMPLETE and is never dispatched. A passing fetch is
-copied verbatim into the issue's prompt file in step 7, which is also the record step 10 compares
+copied verbatim into the issue's prompt file in step 7, which is also the record step 11 compares
 against.
 
 Investigators must not touch GitHub. Fetch what they need once and write it to `<run>/lookups.md`:

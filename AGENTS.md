@@ -24,6 +24,10 @@ claude plugin validate .          # Claude Code's own validation
 
 CI runs `scripts/check_repo.py` on every pull request. Fix errors; read warnings.
 
+## Merging
+
+Merge pull requests with **squash**, so the history of the main branch stays free of the work-in-progress commits.
+
 ## Versions
 
 A branch that changes shipped plugin content bumps the version of each changed plugin **once** (SemVer, patch by default), in **both** manifests

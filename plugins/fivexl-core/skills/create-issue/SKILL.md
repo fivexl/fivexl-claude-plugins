@@ -132,13 +132,15 @@ and ask the user to confirm or adjust. Use only labels that exist; if the repo h
 
 Write the body with the file-writing tool to `/tmp/fivexl-issue-<uuid>.md`, then:
 
+Put the title in **single quotes**: a `$(...)` or a backtick inside double quotes would run. Write an embedded single quote as `'\''`.
+
 - **[CREATE]**
   ```bash
-  gh issue create --repo <owner/repo> --title "<Issue title>" --label "<label1>" --label "<label2>" --body-file /tmp/fivexl-issue-<uuid>.md
+  gh issue create --repo <owner/repo> --title '<Issue title>' --label "<label1>" --label "<label2>" --body-file /tmp/fivexl-issue-<uuid>.md
   ```
 - **[UPDATE]**
   ```bash
-  gh issue edit <issue-number> --repo <owner/repo> --title "<Updated title if changed>" --body-file /tmp/fivexl-issue-<uuid>.md
+  gh issue edit <issue-number> --repo <owner/repo> --title '<Updated title if changed>' --body-file /tmp/fivexl-issue-<uuid>.md
   ```
   Labels: `gh issue edit <issue-number> --repo <owner/repo> --add-label "<label>"` or `--remove-label "<label>"`.
 

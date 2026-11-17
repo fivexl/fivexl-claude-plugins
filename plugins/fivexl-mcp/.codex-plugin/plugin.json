@@ -5,7 +5,13 @@
   "author": {
     "name": "FivexL"
   },
-  "keywords": ["mcp", "oauth", "agentcore"],
+  "homepage": "https://github.com/fivexl/fivexl-claude-plugins",
+  "repository": "https://github.com/fivexl/fivexl-claude-plugins",
+  "keywords": [
+    "mcp",
+    "oauth",
+    "agentcore"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "FivexL MCP",
@@ -13,7 +19,12 @@
     "longDescription": "A skill for connecting Claude Code to a remote MCP server with OAuth login, such as an AWS AgentCore Gateway with Amazon Cognito. It uses Claude Code commands, so it does not work in Codex.",
     "developerName": "FivexL",
     "category": "Developer Tools",
-    "capabilities": ["Interactive", "Read"],
-    "defaultPrompt": ["Connect to our MCP gateway."]
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Connect to our MCP gateway."
+    ]
   }
 }

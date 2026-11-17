@@ -77,8 +77,8 @@ Give each helper: the task row, the plan file path, the test and lint commands, 
 
 - Write the tests for the task first, from the plan's test scenarios, then the code.
 - Touch only the files listed for the task. If another file must change, stop and report it instead.
-- Run the tests and lint and quote the final output. Commit on the task branch with a message that names the task.
-  No push.
+- Run the tests and lint and quote the final output. Commit on the task branch with a message that names the task and follows the repo's commit rules from `AGENTS.md` (title format, signing).
+  If signing is required and fails, stop and report: never commit unsigned or skip hooks. No push.
 - Do not make decisions the plan did not make. Report them as open questions.
 
 **Done when** every task of the wave has a finished helper report: commit SHA, test output, open questions.

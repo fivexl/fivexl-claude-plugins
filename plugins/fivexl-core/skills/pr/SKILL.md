@@ -133,16 +133,16 @@ If the branch already exists remotely, `git push`. Never force-push.
   into pass/fail counts that cannot express `cancelled`, `skipped`, `neutral` or `timed_out`, so use
   `--watch` to wait and `statusCheckRollup` to decide:
   ```bash
-  gh pr checks --watch
+  gh pr checks <number> --repo <owner>/<repo> --watch
   ```
   ```bash
-  gh pr view --json statusCheckRollup
+  gh pr view <number> --repo <owner>/<repo> --json statusCheckRollup
   ```
   Read each entry's name (`name`, else `context`), `status`, and conclusion (`conclusion`, else `state`).
 - If CI fails, investigate: `gh run view <run-id> --log-failed`.
 - **Check for automated review comments**, which run on each commit:
   ```bash
-  gh pr view --comments
+  gh pr view <number> --repo <owner>/<repo> --comments
   ```
   ```bash
   gh api repos/{owner}/{repo}/pulls/{pr_number}/comments

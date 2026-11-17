@@ -33,7 +33,7 @@ Safety rules that hold in every step:
 Follow [worktree-safe shell](../references/worktree-safe-shell.md) for every command and read it before
 running one: every slot below is a literal value you type, never a shell variable. Write each commit
 message, PR body and issue comment with your file-writing tool to `/tmp/fivexl-wrap-up-<uuid>.md` and
-pass it with `-F` or `--body-file`; `<uuid>` is a fresh id (`uuidgen`, or `date +%s%N` where it is
+pass it with `-F` or `--body-file`; `<uuid>` is a fresh id (`uuidgen`, or `python3 -c "import uuid; print(uuid.uuid4())"` where it is
 missing). `gh` and `git push` need network access.
 
 **Out of scope:** open PRs outside step 1's plan, and repos outside the **covered repos**: the current
