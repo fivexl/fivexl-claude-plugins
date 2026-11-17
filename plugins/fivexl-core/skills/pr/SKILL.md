@@ -197,3 +197,6 @@ Notes:
 - Write commit messages and PR descriptions to a file and pass them with `-F` / `--body-file`.
 - Never commit directly to main/master, and never force-push.
 - Make sure all checks pass before requesting review.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

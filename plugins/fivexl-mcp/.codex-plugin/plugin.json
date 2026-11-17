@@ -1,6 +1,6 @@
 {
   "name": "fivexl-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Connect coding agents to FivexL's remote MCP servers (AgentCore Gateway with Cognito login)",
   "author": {
     "name": "FivexL"

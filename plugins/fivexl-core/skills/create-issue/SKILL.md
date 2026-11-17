@@ -175,3 +175,6 @@ Notes:
 - Labels categorise by area; the type (Bug/Feature/Task) is separate from labels.
 - Link related issues in the body for traceability.
 - Bodies go through `--body-file`, never shell interpolation.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

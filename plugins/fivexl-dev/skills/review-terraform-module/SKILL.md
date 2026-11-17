@@ -53,3 +53,6 @@ Check the git history for state files, `.tfvars` with values, keys or secrets (`
 ## 3. Report
 Three groups: **must fix** (security, broken), **should fix** (conventions), **nice to have**. Then one short list: what is already fine, what to fix first,
 and the commands to check (`pre-commit run -a`, `terraform validate`, the test script). Ask which group the user wants you to start on.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

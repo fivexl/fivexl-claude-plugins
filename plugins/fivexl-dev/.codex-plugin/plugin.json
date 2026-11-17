@@ -1,6 +1,6 @@
 {
   "name": "fivexl-dev",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "FivexL development practices: reviewing Terraform modules and the git and release workflow",
   "author": {
     "name": "FivexL"

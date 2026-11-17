@@ -39,9 +39,20 @@ Skills marked "you run it" only run when you type them.
 | `fivexl-core` | `create-issue`, `pr` (you run them) | Create an issue with codebase analysis and duplicate checks; create a pull request with quality checks and CI iteration |
 | `fivexl-core` | `report-improvement` | Files a skill improvement idea as an issue in this repository, unattended, with a duplicate check |
 | `fivexl-core` | `writing-great-skills` (you run it) | The guide for writing and editing skills well |
-| `fivexl-mcp` | `connect-mcp-gateway` | Connect Claude Code (or Cursor) to a remote MCP server with OAuth login, such as an AgentCore Gateway with Cognito. Checks the address, asks before changing settings, explains the usual login problems |
+| `fivexl-mcp` | `connect-mcp-gateway` | Connect Claude Code to a remote MCP server with OAuth login, such as an AgentCore Gateway with Cognito. Checks the address, asks before changing settings, explains the usual login problems |
 | `fivexl-dev` | `review-terraform-module` | Read-only review of a Terraform module against FivexL conventions: layout, pre-commit, CI, README, security, registry readiness |
 | `fivexl-dev` | `fivexl-git-workflow` | Branch per change, commit title format, signed commits, pre-commit, SemVer release tags |
+
+## How a skill starts: "you run it" or automatic
+There are two ways a skill starts, and the table above says which one each skill uses.
+
+- **You run it:** the skill only runs when you type its name, for example `/fivexl-core:wrap-up` (inside a project that has the plugin installed you can usually shorten it to `/wrap-up`).
+  Claude never starts these on its own. We use this for skills that **change things**: merging pull requests, creating issues or pull requests, building code, cleaning up branches.
+  In the files this is the setting `disable-model-invocation: true`.
+- **Automatic:** you do not type anything. Claude loads the skill itself when your request matches the skill's description. For example, asking "what does this change do?"
+  loads `explain-change`. These skills only read and advise, so it is safe for Claude to start them. You can still type their name to force them.
+
+The rule of thumb: if a skill could change something you did not ask for, it is "you run it".
 
 ## The loop (`fivexl-core`)
 One loop for every change. Each step is a skill, and the output of a step feeds the next. The skills are written to work for any project:
@@ -80,7 +91,7 @@ Both tools read the same `skills/` folder, so a skill is written once.
 ### Add a skill
 1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md`. Add a new plugin only if the skill does not belong to an existing one:
    `plugins/<new>/.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, plus an entry in both marketplace files (the entry `name` must equal the manifest `name`).
-2. Validate: `claude plugin validate .`
+2. Validate: `claude plugin validate .` and `python scripts/check_repo.py` (the same check runs in CI on every pull request).
 3. Try it locally: `claude plugin marketplace add ./` then `claude plugin install <plugin>@fivexl-plugins`.
 4. Raise the `version` in the plugin's manifests (the same number in both), so installed copies update.
 5. Open a pull request.

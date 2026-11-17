@@ -55,3 +55,6 @@ with `npm install -g @openai/codex`.
 Give the caller Codex's actual position, not a smoothed version. Where Codex disagrees with this session's
 conclusions, say so plainly and keep the disagreement legible: that friction is the reason to consult an
 outside model. Flag anything Codex asserts that you can see is wrong about the repo.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

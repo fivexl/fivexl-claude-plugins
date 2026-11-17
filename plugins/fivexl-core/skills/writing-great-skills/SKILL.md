@@ -165,3 +165,6 @@ Use these to diagnose issues the user may be having with the skill.
   it more available, not less. Prompt the **positive**: state the target behaviour so the banned one is never
   spoken. Keep a prohibition only as a hard guardrail you cannot phrase positively (a safety gate such as
   "never force-push"), and even then pair it with what to do instead.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

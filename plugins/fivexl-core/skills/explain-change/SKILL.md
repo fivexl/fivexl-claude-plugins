@@ -37,3 +37,6 @@ File paths, function names, module boundaries and the shape of the implementatio
 End by asking whether this captures what they intended.
 
 **Done when** the three beats are covered without naming an internal, and the question is in front of the operator.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

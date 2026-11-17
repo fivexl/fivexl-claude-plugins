@@ -233,3 +233,6 @@ End with a ledger (done, failed, skipped), one line per row, each with its link.
 - Comments can trigger repository automation, such as project-board workflows.
 - `gh issue transfer` needs write access on both repos.
 - Helper agents are read-only by instruction, not by the operating system. The trees are throwaway copies.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

@@ -387,3 +387,6 @@ directory, and keep the other rows reported as deferred.
 
 **Done when** every row of step 1's plan is scored (merged, closed, removed, filed, skipped with reason, or
 unverified) and this worktree is gone, or its survival is explained.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

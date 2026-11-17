@@ -93,3 +93,6 @@ keep grilling                branches still open
 These are suggestions, and the operator may direct something else. What you must never do is treat their confirmation in step 3 as permission to start editing: alignment ends your turn. If the operator does direct implementation, the interview is over: say that you are leaving `grill-me`, and proceed outside it.
 
 Based on Matt Pocock's grill-me idea, expanded.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

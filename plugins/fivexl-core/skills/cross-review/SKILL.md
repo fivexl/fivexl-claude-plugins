@@ -103,3 +103,6 @@ the question, in chat.
 ## 5. Closeout
 
 Short summary: what was fixed, what remains user-owned, and whether tests ran (command and result).
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

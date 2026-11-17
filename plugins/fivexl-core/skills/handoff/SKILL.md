@@ -53,3 +53,6 @@ In the document:
 - Stopped jobs: named as stopped.
 - Kept or still running: PID, what it waits for, and the exact stop command. No PID means flag it "stoppable only from this session", since harness task ids do not survive into the next one.
 - Nothing running: `none running`. The client cannot list its jobs: `unavailable (<reason>)`; a list you know is incomplete: mark it `partial`. Neither case is ever `none running`.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

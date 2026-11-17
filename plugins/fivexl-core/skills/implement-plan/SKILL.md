@@ -128,3 +128,6 @@ question and every blocked task. Then name the next steps: `/cross-review` to ch
   enforces it at operating-system level.
 - Tasks that depend on each other run in later waves, not in parallel.
 - No automatic recovery from a stalled agent: stop the run and use `--resume`.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

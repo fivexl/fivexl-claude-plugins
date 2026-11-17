@@ -35,3 +35,6 @@ or contributing guide, **that one wins**. If unsure whether a rule applies here,
 ## Never
 - Commit secrets, tokens, state files or `.tfvars` with values.
 - Skip hooks (`--no-verify`) or bypass signing to make a commit go through. Fix the cause or ask the user.
+
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
