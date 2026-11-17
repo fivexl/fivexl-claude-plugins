@@ -11,6 +11,8 @@ package to build. Its job is to give the whole team the same good skills; read `
 - Every skill except `report-improvement` ends with the friction line that points to `report-improvement`. Copy it from an existing skill.
 - Keep skills short. Put rarely used detail into a reference file next to `SKILL.md` and link it.
 - A skill that changes something (merges, creates issues or pull requests, builds code) sets `disable-model-invocation: true`, so it only runs when a person types it.
+  Two exceptions are by design: `cross-review` (applies safe fixes to local files, or only reports when asked) and `report-improvement` (files an issue in this skills repository).
+  `scripts/check_repo.py` holds the expected list.
 - Credit the sources of adapted skills in `NOTICE.md`.
 
 ## Before every commit

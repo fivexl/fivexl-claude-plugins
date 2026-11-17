@@ -27,7 +27,7 @@ Check the git history for state files, `.tfvars` with values, keys or secrets (`
 
 **Before every commit (`.pre-commit-config.yaml`)**
 - As in sso-elevator: `codespell`, `terraform_fmt`, `terraform_validate`, `terraform_tflint`, `terraform_docs` (keeps the inputs and outputs tables in the README current), `terraform_trivy`.
-- Python (sso-elevator): `ruff` and a syntax check. Run with `git add . && pre-commit run -a`.
+- Python (sso-elevator): `ruff` and a syntax check. Run with `git add .` and then `pre-commit run -a`.
 
 **CI (`.github/workflows`)**
 - A `base` workflow on push and pull request to `main` that runs the same checks. cloudtrail-to-slack calls the shared workflows in

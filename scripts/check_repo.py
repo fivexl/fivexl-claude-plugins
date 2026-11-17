@@ -19,6 +19,8 @@ FORBIDDEN = ["sirob", "getboris", "cursor-setup", "bhavika"]
 # Documents that may talk about these on purpose.
 FORBIDDEN_EXEMPT = {"scripts/check_repo.py"}
 LONG_SKILL_LINES = 450
+# Skills that change things and must only run when a person types them (disable-model-invocation: true). All others are automatic.
+USER_RUN = {"backlog-triage", "create-issue", "grill-me", "implement-plan", "pr", "wrap-up", "writing-great-skills"}
 KNOWN_COMMANDS = {"tmp", "goal", "mcp", "plugin", "help", "clear", "loop", "model", "compact", "init", "review"}
 
 
@@ -72,8 +74,15 @@ for plugin in plugins:
             errors.append(f"{rel}: no description")
         elif len(meta["description"]) > 1024:
             errors.append(f"{rel}: description is {len(meta['description'])} characters (limit 1024)")
-        if folder != "report-improvement" and "report-improvement" not in text:
-            errors.append(f"{rel}: no pointer to report-improvement (every skill ends with the friction line)")
+        tail = text.split("## If this skill wasted your time")[-1] if "## If this skill wasted your time" in text else ""
+        if folder != "report-improvement" and "report-improvement" not in tail:
+            errors.append(f"{rel}: must end with the friction line that points to report-improvement")
+        header = text.replace("\r\n", "\n").split("\n---\n")[0]
+        user_run = "disable-model-invocation: true" in header
+        if folder in USER_RUN and not user_run:
+            errors.append(f"{rel}: a skill that changes things must set disable-model-invocation: true")
+        if folder not in USER_RUN and user_run:
+            errors.append(f"{rel}: is marked 'you run it' but is not in USER_RUN of scripts/check_repo.py (update the list and the README table)")
         if folder in skill_names:
             errors.append(f"{rel}: skill name '{folder}' is also used in {skill_names[folder]}")
         skill_names[folder] = plugin.name
@@ -81,7 +90,14 @@ for plugin in plugins:
         if lines > LONG_SKILL_LINES:
             warnings.append(f"{rel}: {lines} lines (long skills cost attention; split rarely used parts into a reference file)")
 
-# Marketplace entries must point at real plugin folders.
+# Marketplace entries must point at real plugin folders, and the names must match the manifests.
+for plugin in plugins:
+    if not (plugin / "skills").is_dir():
+        errors.append(f"{plugin.name}: has no skills folder")
+for entry in (marketplace or {}).get("plugins", []):
+    manifest = ROOT / entry["source"] / ".claude-plugin" / "plugin.json"
+    if manifest.is_file() and json.loads(manifest.read_text(encoding="utf-8")).get("name") != entry["name"]:
+        errors.append(f".claude-plugin/marketplace.json: entry '{entry['name']}' does not match the name in its plugin.json")
 for entry in (marketplace or {}).get("plugins", []):
     if not (ROOT / entry["source"]).is_dir():
         errors.append(f".claude-plugin/marketplace.json: '{entry['name']}' points at {entry['source']}, which does not exist")
@@ -89,9 +105,12 @@ for entry in (codex_marketplace or {}).get("plugins", []):
     if not (ROOT / entry["source"]["path"]).is_dir():
         errors.append(f".agents/plugins/marketplace.json: '{entry['name']}' points at {entry['source']['path']}, which does not exist")
 listed = {e["name"] for e in (marketplace or {}).get("plugins", [])}
+codex_listed = {e["name"] for e in (codex_marketplace or {}).get("plugins", [])}
 for plugin in plugins:
     if plugin.name not in listed:
         errors.append(f"{plugin.name}: not listed in .claude-plugin/marketplace.json")
+    if plugin.name not in codex_listed:
+        errors.append(f"{plugin.name}: not listed in .agents/plugins/marketplace.json")
 
 # Every skill must appear in the README table.
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -112,6 +131,8 @@ for path in ROOT.rglob("*"):
     for word in FORBIDDEN:
         if word in low:
             errors.append(f"{rel}: contains '{word}'")
+    if path.suffix in {".md", ".json", ".py", ".yml"} and re.search(r"(?<![0-9])[0-9]{12}(?![0-9])", text):
+        warnings.append(f"{rel}: contains a 12-digit number (an AWS account id?)")
     if "cursor" in low and rel not in {"NOTICE.md", "AGENTS.md"}:
         warnings.append(f"{rel}: mentions Cursor (the store supports Claude Code and Codex)")
 

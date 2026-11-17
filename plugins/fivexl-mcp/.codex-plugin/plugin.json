@@ -1,7 +1,7 @@
 {
   "name": "fivexl-mcp",
   "version": "0.3.0",
-  "description": "Connect coding agents to FivexL's remote MCP servers (AgentCore Gateway with Cognito login)",
+  "description": "Connect Claude Code to FivexL's remote MCP servers (AgentCore Gateway with Cognito login). The skill is written for Claude Code; Codex is not supported yet",
   "author": {
     "name": "FivexL"
   },
@@ -9,8 +9,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "FivexL MCP",
-    "shortDescription": "Connect to remote MCP servers",
-    "longDescription": "Skills for connecting a coding agent to a remote MCP server with OAuth login, such as an AWS AgentCore Gateway with Amazon Cognito.",
+    "shortDescription": "Connect Claude Code to remote MCP servers",
+    "longDescription": "A skill for connecting Claude Code to a remote MCP server with OAuth login, such as an AWS AgentCore Gateway with Amazon Cognito. It uses Claude Code commands, so it does not work in Codex.",
     "developerName": "FivexL",
     "category": "Developer Tools",
     "capabilities": ["Interactive", "Read"],

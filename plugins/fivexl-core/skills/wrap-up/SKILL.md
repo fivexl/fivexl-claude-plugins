@@ -342,8 +342,9 @@ Compare the candidates with the open issues (`gh issue list --state open --searc
 duplicates. Then show **one list**: each item with a one-line reason, grouped as "project issue" or "skill
 or tooling improvement", and ask which to file. File only what the operator confirms:
 
-- Project work (bugs, follow-ups, open questions): the `create-issue` skill, one call per item, in the repo
-  the item belongs to.
+- Project work (bugs, follow-ups, open questions): `create-issue` is a "you run it" skill, so another skill cannot start it. List each item with its repo, and
+  for each one the operator confirms, either they type `/create-issue <item>` themselves, or they say "file them" and you create the issue with
+  `gh issue create --repo <owner>/<repo>` following the `create-issue` skill's body format.
 - Skill or tooling friction: the `report-improvement` skill, one call per finding, with an explicit `--area`.
 
 Keep every returned URL for step 10. The source is this session's own observations and the handoffs, not a

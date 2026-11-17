@@ -20,6 +20,12 @@ so a recipe written once works in and out of a worktree.
   file, which is exactly why git must not move into one. Git stays a visible top-level command, so the guard
   still sees, and refuses, git aimed at another checkout (`git -C <primary> ...` from a worktree).
 
+## Forks and the one input redirect
+
+- **Name the repository in every `gh` call** (`--repo <owner>/<repo>`). In a clone of a fork, `gh` resolves to the fork, not to the upstream repository, and a call without
+  `--repo` reads or changes the wrong one.
+- **Exception to "no redirects":** the `codex` skill passes a file on stdin (`codex exec ... < <file>`), because that is how the plan reaches Codex. Nothing else uses `<`.
+
 ## Temp files: `/tmp/...` means the OS temp directory
 
 Skills here name temp files as `/tmp/fivexl-<name>-<uuid>.md`. Read `/tmp` as **the temp directory of the user's OS**: `/tmp` on macOS and Linux; on Windows the folder in

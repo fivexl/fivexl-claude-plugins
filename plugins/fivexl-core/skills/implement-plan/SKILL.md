@@ -32,7 +32,9 @@ Check each one; stop at the first that fails and tell the operator what to fix.
 - The working tree is clean (`git status --short` prints nothing) and `git worktree list` works.
 - The repo's own commands are known: read `AGENTS.md`, `CLAUDE.md` or the README for how to run tests, lint and
   pre-commit hooks. If none can be found, ask once.
-- `--resume <run-dir>`: read `<run-dir>/state.md` and continue from step 4 with the tasks it lists as pending.
+- `--resume <run-dir>`: read `<run-dir>/state.md`. Switch to the run branch it names (`git switch run/<short-plan-name>`) and check that `git branch --show-current`
+  prints it **before anything else**, so merges never land on another branch. Reuse the task worktrees the state file lists instead of creating them again, then
+  continue from step 4 with the tasks it lists as pending. If the run directory or the run branch is gone, stop and tell the operator.
 
 **Done when** every precondition holds, and the test and lint commands are written down in `<run>/state.md`.
 

@@ -71,7 +71,7 @@ Write a detailed message in plain, direct English with the file-writing tool to
 - Point 2 about changes
 ```
 
-Types: feat, fix, docs, style, refactor, test, chore. Follow the repo's own commit convention if it has one.
+Types: feat, fix, docs, style, refactor, test, chore. Follow the repo's own commit convention if it has one (in FivexL repositories the `fivexl-git-workflow` skill of the `fivexl-dev` plugin, if installed, defines it).
 
 **Signing.** If the repo asks for signed commits (its instructions say so, or `git config commit.gpgsign`
 reads `true`), commit with `-S`:

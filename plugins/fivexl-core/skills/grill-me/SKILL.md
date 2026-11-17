@@ -79,6 +79,8 @@ Overwrite `/tmp/fivexl-grill-<uuid>.md` with the final plan, in plain prose:
 - Decisions made, each with what was chosen
 - Rejected options, each with why it lost
 - Files expected to change
+- **Test scenarios**: how we will know it works, each as what to run or check and the result expected (`implement-plan` refuses a plan without them)
+- **Done when**: the observable end state, in one or two sentences
 - **Decided without asking**: the judgment calls you made yourself, so the operator can audit them
 - **Settled by spike**: what you ran and what it showed, for each fact the plan rests on that you checked rather than assumed
 - Open risks and unresolved questions
