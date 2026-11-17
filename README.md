@@ -43,6 +43,32 @@ Skills marked "you run it" only run when you type them.
 | `fivexl-dev` | `review-terraform-module` | Read-only review of a Terraform module against FivexL conventions: layout, pre-commit, CI, README, security, registry readiness |
 | `fivexl-dev` | `fivexl-git-workflow` | Branch per change, commit title format, signed commits, pre-commit, SemVer release tags |
 
+## Try it in ten minutes
+Use a **throwaway repository**, never a real one: some skills merge, push and file issues.
+
+1. Install: `claude plugin marketplace add fivexl/fivexl-claude-plugins`, then `claude plugin install fivexl-core@fivexl-plugins`.
+2. Make a tiny project with a few lines of code and an `AGENTS.md` that says how to run the tests. Push it to a private test repository.
+3. `/create-issue` twice (for example "add a subtract function" and "add a multiply function"), then `/backlog-triage` to see them ranked.
+4. `/grill-me` with "plan issues 1 and 2". Answer its questions. It writes a plan file and stops.
+5. `/implement-plan <the plan file>`. It builds in separate worktrees and merges onto a run branch. Nothing is pushed.
+6. Ask "review this change" (`cross-review` starts by itself), then `/pr` to push and open the pull request.
+7. `/wrap-up` merges it, closes the issues and cleans up. If a step wasted your time, say so: the skill offers `report-improvement`.
+
+## Which skill when
+| I want to... | Use |
+|---|---|
+| Decide which issues matter next | `/backlog-triage` |
+| Think a change through before building | `/grill-me` (then `/handoff` if the conversation got long) |
+| Understand what a plan or change does, in plain words | ask "what does this change do?" (`explain-change`) |
+| Build an agreed plan | `/implement-plan <plan file>` |
+| Get an independent review | ask "review this change" (`cross-review`); "findings only" gives a report without edits |
+| Open the pull request | `/pr` |
+| Finish: merge, close issues, clean up | `/wrap-up` |
+| File an issue | `/create-issue` |
+| Review a Terraform module against our conventions | ask for it (`review-terraform-module`) |
+| Connect Claude Code to our MCP gateway | ask for it (`connect-mcp-gateway`) |
+| Write or improve a skill | `/writing-great-skills` |
+
 ## How a skill starts: "you run it" or automatic
 There are two ways a skill starts, and the table above says which one each skill uses.
 

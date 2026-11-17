@@ -131,6 +131,10 @@ green. "No checks reported" while a run is still queued is not "no CI": confirm 
 A run that ended without a verdict (cancelled by a newer run, runner killed, timed out) is re-run at most
 twice; see [rare-cases.md](rare-cases.md). Every other red check is a verdict.
 
+**A repository with no CI at all** (no workflow files, no checks, and an empty `gh run list`): say so in the step 1 plan and run the repo's own tests on the PR head
+yourself, from a checkout of that head. Passing tests are the gate. Merge only if the operator's yes was given after seeing that "no CI" note; otherwise ask once:
+"No CI here, tests pass locally. Merge?". Never treat "no checks" as green without this note.
+
 **Round 1, per PR, in order:**
 
 1. **CI.** Red test, lint or hook: report and stop that PR.
@@ -187,6 +191,9 @@ gh pr merge <number> --squash --match-head-commit <sha that passed step 3>
   step 3 and counts against its two rounds (round 2 spent: report and stop).
 - No `--delete-branch` (it fails for a branch checked out in a worktree) and no `--auto`. The remote
   branch is deleted server-side when the repo is set up that way; step 6 deletes the local one.
+  When the repo is not set up that way, the PR's remote head branch stays. Delete it with `git push origin --delete <branch>` **only if** the PR was merged,
+  the branch is in this repository (not a fork), it is neither the default nor a protected branch, and the operator's yes covers cleanup of finished branches.
+  Otherwise list it as "remote branch left" in the report and ask.
 - If the harness or a branch rule refuses the merge, mark the PR **merge refused**, continue with
   independent items and ask about it in step 8.
 

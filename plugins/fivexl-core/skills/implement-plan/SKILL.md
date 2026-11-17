@@ -32,6 +32,11 @@ Check each one; stop at the first that fails and tell the operator what to fix.
 - The working tree is clean (`git status --short` prints nothing) and `git worktree list` works.
 - The repo's own commands are known: read `AGENTS.md`, `CLAUDE.md` or the README for how to run tests, lint and
   pre-commit hooks. If none can be found, ask once.
+- **Setup for a fresh worktree** is known: a new worktree has the source but not the installed dependencies, build output or generated files. Find the setup command
+  (install, build, generate) in the same files, record it in `<run>/state.md`, and have each helper run it first inside its worktree. If there is none and the tests
+  need one, ask once.
+- Helpers may be unable to `cd` into a worktree. Tell them to point the tool at the worktree path instead (`git -C <worktree>`, `python -m unittest discover -s <worktree>`,
+  or the tool's own directory flag) rather than stopping.
 - `--resume <run-dir>`: read `<run-dir>/state.md`. Switch to the run branch it names (`git switch run/<short-plan-name>`) and check that `git branch --show-current`
   prints it **before anything else**, so merges never land on another branch. Reuse the task worktrees the state file lists instead of creating them again, then
   continue from step 4 with the tasks it lists as pending. If the run directory or the run branch is gone, stop and tell the operator.
