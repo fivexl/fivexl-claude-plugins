@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # wrap-up: finish the task
 
+> `/tmp/...` in this skill means the temp directory of the OS, as an absolute path (see [worktree-safe shell](../references/worktree-safe-shell.md), "Temp files").
+
 The last step of the loop. It merges what was reviewed, closes what is done, cleans up and turns what
 is left over into issues, which feed the next [backlog-triage](../backlog-triage/SKILL.md) run.
 

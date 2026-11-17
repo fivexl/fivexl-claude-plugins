@@ -9,6 +9,8 @@ description: >-
 
 # codex: cross-model consult
 
+> `/tmp/...` in this skill means the temp directory of the OS, as an absolute path (see [worktree-safe shell](../references/worktree-safe-shell.md), "Temp files").
+
 Runs OpenAI's Codex CLI as a one-shot, read-only consult and brings its answer back.
 
 The value is **independence**: Codex has not seen this conversation, so it does not inherit its framing,

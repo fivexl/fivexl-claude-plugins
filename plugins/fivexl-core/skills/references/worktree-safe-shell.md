@@ -20,6 +20,13 @@ so a recipe written once works in and out of a worktree.
   file, which is exactly why git must not move into one. Git stays a visible top-level command, so the guard
   still sees, and refuses, git aimed at another checkout (`git -C <primary> ...` from a worktree).
 
+## Temp files: `/tmp/...` means the OS temp directory
+
+Skills here name temp files as `/tmp/fivexl-<name>-<uuid>.md`. Read `/tmp` as **the temp directory of the user's OS**: `/tmp` on macOS and Linux; on Windows the folder in
+the `TEMP` environment variable, written as an absolute path with forward slashes (for example `C:/Users/<name>/AppData/Local/Temp/fivexl-<name>-<uuid>.md`).
+Use the **same absolute path** for the file-writing tool and for the command that reads the file. On Windows a bare `/tmp/...` can mean one folder to the file tool and another to
+the shell (Git Bash), and the command then reads a file that is not there.
+
 ## Recorded values
 
 A value a later step depends on (a pre-rebase SHA, a pre-pull tip, a worktree path) is recorded by the agent from

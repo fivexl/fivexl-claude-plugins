@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # Pull request workflow
 
+> `/tmp/...` in this skill means the temp directory of the OS, as an absolute path (see [worktree-safe shell](../references/worktree-safe-shell.md), "Temp files").
+
 Create a pull request following the complete quality workflow.
 
 Follow these steps precisely. Before running any shell recipe, read

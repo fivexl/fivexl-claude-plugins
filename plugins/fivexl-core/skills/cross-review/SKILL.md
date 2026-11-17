@@ -2,7 +2,7 @@
 name: cross-review
 description: >-
   Review the code change set with parallel review lenses plus an independent Codex cross-read, merge
-  the findings, and apply the behavior-preserving fixes. Use for any request to review what was just
+  the findings, and apply the behavior-preserving fixes (or only report them when asked). Use for any request to review what was just
   built, however phrased, with or without a named count or a mention of Codex, including as a trailing
   clause on a larger instruction ("...when done run 2-3 subagents for review and /codex, then PR").
   A code review ask that names Codex belongs here, not a bare `codex` consult.
@@ -84,7 +84,10 @@ signal.
 
 ## 3. Apply fixes
 
-Implement the **safe** items yourself in the main session:
+**Report-only mode.** If the user asked for findings only ("report only", "don't apply", "don't change anything"), skip this step:
+list the safe fixes as **proposed, not applied**, change no file, and say in the closeout that this was report-only. Never apply fixes the user ruled out.
+
+Otherwise implement the **safe** items yourself in the main session:
 
 - Preserve behavior. Run **tests** when a command exists (`AGENTS.md`, `package.json`, `Makefile`, CI). If
   none exists, note that gap and continue.
@@ -93,7 +96,7 @@ Implement the **safe** items yourself in the main session:
 Do **not** "fix" failing tests by changing expectations when that would hide a behavior change: escalate to
 the user.
 
-**Done when** every safe fix is applied or listed as not applied with the reason.
+**Done when** every safe fix is applied or listed as not applied with the reason (in report-only mode: listed as proposed).
 
 ## 4. User decisions
 
@@ -102,7 +105,7 @@ the question, in chat.
 
 ## 5. Closeout
 
-Short summary: what was fixed, what remains user-owned, and whether tests ran (command and result).
+Short summary: what was fixed (or proposed, in report-only mode), what remains user-owned, and whether tests ran (command and result).
 
 ## If this skill wasted your time
 If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

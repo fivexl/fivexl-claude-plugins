@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # GitHub issue workflow
 
+> `/tmp/...` in this skill means the temp directory of the OS, as an absolute path (see [worktree-safe shell](../references/worktree-safe-shell.md), "Temp files").
+
 Create or update a GitHub issue with thorough documentation. The target is the current repo unless the
 user names another (`gh repo view --json nameWithOwner` gives it).
 

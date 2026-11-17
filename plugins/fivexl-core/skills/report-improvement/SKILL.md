@@ -9,6 +9,8 @@ argument-hint: "<title and what & why> --area <area> [--repo fivexl/<name>]"
 
 # report-improvement: file an improvement idea as an issue
 
+> `/tmp/...` in this skill means the temp directory of the OS, as an absolute path (see [worktree-safe shell](../references/worktree-safe-shell.md), "Temp files").
+
 File one skill or tooling improvement idea as a GitHub issue, or as a comment on the issue that already
 covers it. It runs **unattended**: never ask clarifying questions, file (or comment) directly. One call
 files one finding.

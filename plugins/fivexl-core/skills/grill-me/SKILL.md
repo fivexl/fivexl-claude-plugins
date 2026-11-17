@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Grill Me
 
+> `/tmp/...` in this skill means the temp directory of the OS, as an absolute path (see [worktree-safe shell](../references/worktree-safe-shell.md), "Temp files").
+
 This skill interviews, then hands off. Alignment is its **terminus**, not a green light: reaching it ends your turn with a plan file and a question about which next step to take. Sliding from alignment into editing files is the one failure this skill exists to prevent.
 
 Follow [worktree-safe shell](../references/worktree-safe-shell.md) for every command and read it before running one.
