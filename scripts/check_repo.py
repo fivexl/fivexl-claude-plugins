@@ -57,7 +57,7 @@ plugins = sorted(p for p in (ROOT / "plugins").iterdir() if p.is_dir())
 skill_names = {}
 for plugin in plugins:
     claude = load_json(plugin / ".claude-plugin" / "plugin.json")
-    codex = load_json(plugin / ".codex-plugin" / "plugin.json")
+    codex = None if plugin.name in CODEX_EXEMPT else load_json(plugin / ".codex-plugin" / "plugin.json")
     if claude and codex:
         if claude.get("version") != codex.get("version"):
             errors.append(f"{plugin.name}: version differs between .claude-plugin ({claude.get('version')}) and .codex-plugin ({codex.get('version')})")

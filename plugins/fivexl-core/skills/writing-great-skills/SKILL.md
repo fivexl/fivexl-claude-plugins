@@ -4,7 +4,7 @@ description: Reference for writing and editing FivexL skills: the vocabulary and
 disable-model-invocation: true
 ---
 
-> **Source and credit.** Based on Matt Pocock's [`writing-great-skills`](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-great-skills) skill (MIT licence, see [NOTICE.md](../../../../NOTICE.md)); the glossary is his, and the store conventions below are added here.
+> **Source and credit.** Based on Matt Pocock's [`writing-great-skills`](https://github.com/mattpocock/skills) skill (MIT licence, see NOTICE.md in the repository root); the glossary is his, and the store conventions below are added here.
 
 This is FivexL's guide to writing skills for the plugin store. A skill exists to wrangle determinism out of
 a stochastic system. **Predictability** (the agent taking the same _process_ every run, not producing the

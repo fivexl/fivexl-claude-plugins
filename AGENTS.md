@@ -18,7 +18,7 @@ package to build. Its job is to give the whole team the same good skills; read `
 ## Before every commit
 
 ```bash
-python scripts/check_repo.py      # manifests, names, versions, README, forbidden words
+python3 scripts/check_repo.py     # (python on Windows) manifests, names, versions, README, forbidden words
 claude plugin validate .          # Claude Code's own validation
 ```
 

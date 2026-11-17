@@ -6,7 +6,7 @@
 - The design of the loop (issues, align, implement, review, follow-ups) is from Andrey Devyatkin's talk
   "From Autocomplete to Autonomous".
 - **Matt Pocock's skills** (https://github.com/mattpocock/skills, MIT licence):
-  - `plugins/fivexl-core/skills/writing-great-skills` (including `GLOSSARY.md`) is based on his `writing-great-skills` skill.
+  - `plugins/fivexl-core/skills/writing-great-skills` (including `GLOSSARY.md`) is based on his `writing-great-skills` skill (the upstream repository has since renamed or replaced it; the closest current skill is `writing-for-agents`).
   - `plugins/fivexl-core/skills/grill-me` is adapted from his [`grill-me`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me) and [`grilling`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) skills: the interview methodology is his.
   - `plugins/fivexl-core/skills/handoff` is adapted from his [`handoff`](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) skill.
 
@@ -36,8 +36,6 @@
   SOFTWARE.
   ```
 
-  The copyright line above was copied from the earlier notice. Check it against the upstream `LICENSE` before this repository is shared beyond the company.
-
 ## Changes from the original team plugin
 The skills of `fivexl-core` were adapted from the team plugin Andrey Devyatkin shared. Besides removing organisation and project names, these changes were made on purpose. They are listed so a comparison with the original shows no surprises.
 
@@ -51,4 +49,9 @@ The skills of `fivexl-core` were adapted from the team plugin Andrey Devyatkin s
 - **`wrap-up` step 9** files loose ends from handoffs, and has a path for repositories without CI and for remote branches of merged pull requests.
 - **`report-improvement`** files only into private `fivexl` repositories.
 - **Every skill** ends with a short line that offers `report-improvement`.
+- **`backlog-triage`:** the investigators no longer run through the `cursor-agent` backend and its probe (they are read-only subagents), clusters of related issues were added, there is a path for "decline every row", and tracking issues use a plain search instead of `create-issue`. Remnants of the original's multi-repository workspace layout ("trees root") are still in the text; a single repository works as described.
+- **`allowed-tools` lists** of the original skills were not carried over, so Claude Code asks for each command until the user allows it.
+- **`create-issue`:** the fixed project board and its "position in the backlog" question became an optional step. **`pr`:** the audit of the PR body by `style-review` is gone (that skill is not ported).
+- **`report-improvement`:** the consolidated `--from <run-dir>` mode was removed; it also creates its `skill-improvement` label when missing. **`grill-me`:** the backend question and the Cursor fallback were removed.
+- **`wrap-up` asks before it files** session friction and loose ends, where the original filed friction without asking. **`handoff`** keeps the original's relay mode, but no skill in this store uses it.
 - **Not ported:** `daily-status`, `sentry-triage`, `sso-elevator`, `style-review`, `teach`, `writing-style`, the `code-simplifier` agent and the Cursor hooks.

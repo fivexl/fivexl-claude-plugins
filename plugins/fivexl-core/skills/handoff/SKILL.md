@@ -36,7 +36,7 @@ Keep required session IDs and transcript paths intact. Redact other sensitive in
 
 ## PRs created this session
 
-List the PRs you opened, from GitHub and not from recall alone. Find the repo with `gh repo view --json nameWithOwner`, then run `gh pr list --author "@me" --state all --search "created:>=<YYYY-MM-DD>" --json number,title,state,url,createdAt`, with the date the session started. Read the JSON directly.
+List the PRs you opened, from GitHub and not from recall alone. Find the repo with `gh repo view --json nameWithOwner`, then run `gh pr list --repo <owner>/<repo> --author "@me" --state all --search "created:>=<YYYY-MM-DD>" --json number,title,state,url,createdAt`, with the date the session started. Read the JSON directly.
 
 - Keep only PRs this session opened: match them against the branches you pushed and what the conversation shows. List each as `<owner/repo>#<n> <title> - <STATE>`, whatever the state.
 - Add PRs you remember opening in another repo or another way, labelled `(from recall)`, and check each with `gh pr view <url> --json state,title`. A lookup that fails with `NOT_FOUND` is dropped; any other failure is marked `unverified`.

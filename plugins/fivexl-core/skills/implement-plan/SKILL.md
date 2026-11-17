@@ -16,7 +16,8 @@ start. It does not supervise stalled agents or relay context by itself. At a wav
 long, run `/handoff` and continue in a fresh session with `--resume <run-dir>`.
 
 Keep every run file in one scratch directory, `<run>`: the session scratchpad if the harness gives one, else
-the path `mktemp -d` prints. Follow [worktree-safe shell](../references/worktree-safe-shell.md): one plain
+the path `mktemp -d` prints. If the run may be resumed in a later session, use a persistent path instead (a folder the operator names, outside the repository), because a session scratchpad
+and the worktrees under it can be cleaned up. Follow [worktree-safe shell](../references/worktree-safe-shell.md): one plain
 command per call, bodies through files, recorded values typed literally.
 
 Never push, never force anything, never touch the default branch, never delete a worktree that holds
@@ -109,7 +110,7 @@ review. A second `fail`, or any open question from a helper, makes the task **bl
 Merge each passed task branch into the run branch, one at a time, in dependency order:
 
 ```bash
-git merge --no-ff task/<short-plan-name>/<task-id>
+git merge --no-ff -S task/<short-plan-name>/<task-id>
 ```
 
 On a conflict, stop and show it to the operator; never resolve a conflict by guessing. After the wave, run the

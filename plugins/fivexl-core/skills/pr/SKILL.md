@@ -73,16 +73,16 @@ Write a detailed message in plain, direct English with the file-writing tool to
 
 Types: feat, fix, docs, style, refactor, test, chore. Follow the repo's own commit convention if it has one (in FivexL repositories the `fivexl-git-workflow` skill of the `fivexl-dev` plugin, if installed, defines it).
 
-**Signing.** If the repo asks for signed commits (its instructions say so, or `git config commit.gpgsign`
-reads `true`), commit with `-S`:
+**Signing.** Always sign: commit with `-S`:
 ```bash
 git commit -S -F /tmp/fivexl-commit-<uuid>.md
 ```
 If signing is not configured or fails, stop and tell the user what is missing (key, agent). Never commit
-unsigned in a repo that requires signing, and never bypass signing to get past an error. If the repo does
-not ask for signing, commit with `git commit -F <file>`.
+unsigned and never bypass signing to get past an error.
 
-**Done when** the commit exists (signed where required).
+**Nothing to commit.** If nothing is staged and the branch already has commits ahead of the default branch (for example after `implement-plan`), skip the commit and go on to the next step.
+
+**Done when** the commit exists (signed), or there was nothing to commit.
 
 ## 6. Push to remote
 
@@ -97,7 +97,7 @@ If the branch already exists remotely, `git push`. Never force-push.
 - Carry closing keywords into the body: collect every `Closes|Fixes|Resolves #N` from
   `git log --format=%B origin/<default-branch>..HEAD`, same-repo references only, de-duplicated, and add each
   to the end of the body, keeping any text already there. Skip an issue whose
-  `gh issue view <n> --json state,stateReason` reads `stateReason` `REOPENED`: a human reopened it, and
+  `gh issue view <n> --repo <owner>/<repo> --json state,stateReason` reads `stateReason` `REOPENED`: a human reopened it, and
   copying the keyword would re-close it at merge.
 - Write the description in plain, direct English with the file-writing tool to
   `/tmp/fivexl-pr-<uuid>.md`:
@@ -120,7 +120,7 @@ If the branch already exists remotely, `git push`. Never force-push.
   Use the repo's PR template instead if it has one.
 - Create the PR from the file (add `--draft` if needed):
   ```bash
-  gh pr create --title "<PR title>" --body-file /tmp/fivexl-pr-<uuid>.md
+  gh pr create --repo <owner>/<repo> --title '<PR title>' --body-file /tmp/fivexl-pr-<uuid>.md
   ```
 
 **Done when** the PR URL is recorded.
@@ -145,7 +145,7 @@ If the branch already exists remotely, `git push`. Never force-push.
   gh pr view <number> --repo <owner>/<repo> --comments
   ```
   ```bash
-  gh api repos/{owner}/{repo}/pulls/{pr_number}/comments
+  gh api repos/<owner>/<repo>/pulls/<number>/comments
   ```
   Read all feedback and address it. If anything needs fixing, go to step 9.
 
@@ -181,7 +181,7 @@ Ask the user: "All checks have passed. Merge now, or wait for human reviews?"
 
 - **Merge now** (if branch protection allows): confirm the strategy (squash, merge or rebase), then
   ```bash
-  gh pr merge --squash
+  gh pr merge <number> --repo <owner>/<repo> --squash   # or --merge / --rebase, to match the strategy confirmed
   ```
   **No `--delete-branch`.** With `delete_branch_on_merge` set, the remote branch is already gone, so the
   flag's only remaining job is the local branch, which needs the default branch checked out and fails
@@ -190,7 +190,7 @@ Ask the user: "All checks have passed. Merge now, or wait for human reviews?"
 - **Wait for reviews**: list likely reviewers from `git log -100 --format=%ae`, count the emails and show
   the ten most active committers. Ask which to request, then
   ```bash
-  gh pr edit --add-reviewer <username1>,<username2>
+  gh pr edit <number> --repo <owner>/<repo> --add-reviewer <username1>,<username2>
   ```
   and tell the user the PR is ready for review.
 

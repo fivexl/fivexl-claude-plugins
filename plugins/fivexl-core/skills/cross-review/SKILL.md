@@ -50,8 +50,8 @@ Enter any worktree **before** dispatching, never while subagents are running: a 
 `EnterWorktree` keeps a stale isolation view and can lose Bash entirely.
 
 **The `/codex` cross-read always runs as well, alongside the lenses, outside the count and never one of them.**
-It sends the change set to another company. If the repository holds customer data, or the operator has said that code must not leave, ask once before running it;
-a "no" is treated like a missing CLI (skipped, with the labelled fallback below).
+It sends the change set to another company, so the consent rule of the `codex` skill applies before the first cross-read: ask once per session, and always when the repository holds
+customer data or the operator has said that code must not leave. A "no" is treated like a missing CLI (skipped, with the labelled fallback below).
 Codex starts with none of this conversation and comes from another vendor, so it inherits neither your
 framing nor your model family's blind spots. Brief it deliberately **un-framed**: the change set and what it
 is meant to do, not your reading of it. Your lens selection is your blind spot, so the cross-read is the only

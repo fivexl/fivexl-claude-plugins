@@ -82,7 +82,7 @@ There are two ways a skill starts, and the table above says which one each skill
   In the files this is the setting `disable-model-invocation: true`.
 - **Automatic:** you do not type anything. Claude loads the skill itself when your request matches the skill's description. For example, asking "what does this change do?"
   loads `explain-change`. These skills are meant to be safe to start on their own: they read and advise. Two do a little more, by design: `cross-review` applies safe, behaviour-preserving fixes after it has
-  merged its findings (and only reports when you ask for "report only"), and `report-improvement` files an issue in this private skills repository. Neither merges, pushes or
+  merged its findings (and only reports when you ask for "report only"), and `report-improvement` files an issue or comment in this private skills repository and creates its `skill-improvement` label when missing. Neither merges, pushes or
   changes anything else. You can still type any name to force a skill.
 
 The rule of thumb: if a skill could change something you did not ask for, it is "you run it".
@@ -124,7 +124,7 @@ Both tools read the same `skills/` folder, so a skill is written once.
 ### Add a skill
 1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md`. Add a new plugin only if the skill does not belong to an existing one:
    `plugins/<new>/.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, plus an entry in both marketplace files (the entry `name` must equal the manifest `name`).
-2. Validate: `claude plugin validate .` and `python scripts/check_repo.py` (the same check runs in CI on every pull request).
+2. Validate: `claude plugin validate .` and `python3 scripts/check_repo.py` (`python` on Windows) (the same check runs in CI on every pull request).
 3. Try it locally: `claude plugin marketplace add ./` then `claude plugin install <plugin>@fivexl-plugins`.
 4. Raise the `version` in the plugin's manifests (the same number in both), so installed copies update.
 5. Open a pull request.
