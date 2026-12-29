@@ -1,6 +1,6 @@
 ---
 name: connect-mcp-gateway
-description: Connect Claude Code (or Cursor) to a remote MCP server that uses OAuth login with dynamic client registration, such as an AWS AgentCore Gateway with Amazon Cognito. Use when the user wants to add, test or fix a remote MCP server connection, or sees login or "needs authentication" problems with one.
+description: Connect Claude Code to a remote MCP server that uses OAuth login with dynamic client registration, such as an AWS AgentCore Gateway with Amazon Cognito. Use when the user wants to add, test or fix a remote MCP server connection, or sees login or "needs authentication" problems with one.
 ---
 
 # Connect Claude Code to a remote MCP server
@@ -41,4 +41,5 @@ When `/mcp` shows the server as connected, check that its tools are listed and t
 | Server missing in some folders, or several names for one server | Entries made without `--scope user` are local to a folder | `claude mcp list` in each folder; remove extras with `claude mcp remove <name> -s local` (with the user's yes) |
 | `/mcp` says "needs authentication" for a long time | Login was never finished | Authenticate again from `/mcp` |
 
-Cursor: add `{"mcpServers": {"<name>": {"url": "<address>"}}}` to its `mcp.json` and log in when asked.
+## If this skill wasted your time
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.

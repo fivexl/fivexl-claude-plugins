@@ -1,0 +1,36 @@
+{
+  "name": "fivexl-core",
+  "version": "0.1.0",
+  "description": "FivexL's shared plan, build and review loop for AI coding agents, generic for any project: backlog triage, grill-me, handoff, implement, cross-review, wrap-up and feedback skills",
+  "author": {
+    "name": "FivexL"
+  },
+  "homepage": "https://github.com/fivexl/fivexl-claude-plugins",
+  "repository": "https://github.com/fivexl/fivexl-claude-plugins",
+  "keywords": [
+    "agents",
+    "skills",
+    "backlog",
+    "workflow",
+    "review",
+    "planning"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "FivexL Core",
+    "shortDescription": "Shared FivexL coding loop skills",
+    "longDescription": "The loop skills every project can use: triage the issue backlog, align on a plan, hand off, implement in worktrees, review independently with a second model, wrap up and file the loose ends.",
+    "developerName": "FivexL",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Triage the open issues in this repo.",
+      "Stress-test this plan.",
+      "Review this change independently."
+    ]
+  }
+}

@@ -1,10 +1,15 @@
 {
   "name": "fivexl-plugins",
-  "description": "FivexL's private marketplace for Claude Code: skills and prompts for MCP servers, Terraform modules and day-to-day development",
+  "description": "FivexL's private marketplace for Claude Code and Codex: skills and prompts for the coding loop, MCP servers, Terraform modules and day-to-day development",
   "owner": {
     "name": "FivexL"
   },
   "plugins": [
+    {
+      "name": "fivexl-core",
+      "source": "./plugins/fivexl-core",
+      "description": "The shared coding loop for any project: triage, align, hand off, implement, review, wrap up, and report improvements"
+    },
     {
       "name": "fivexl-mcp",
       "source": "./plugins/fivexl-mcp",

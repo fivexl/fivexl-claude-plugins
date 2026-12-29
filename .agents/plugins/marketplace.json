@@ -1,0 +1,32 @@
+{
+  "name": "fivexl-plugins",
+  "interface": {
+    "displayName": "FivexL Plugins"
+  },
+  "plugins": [
+    {
+      "name": "fivexl-core",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fivexl-core"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "fivexl-dev",
+      "source": {
+        "source": "local",
+        "path": "./plugins/fivexl-dev"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
