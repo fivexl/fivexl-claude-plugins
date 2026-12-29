@@ -59,8 +59,8 @@ Name the branch after the change (for example `feature/add-user-auth`, `fix/logi
 
 ## 5. Create the commit
 
-Write a detailed message in plain, direct English with the file-writing tool to
-`/tmp/fivexl-commit-<uuid>.md`:
+Write a detailed message with the file-writing tool to `/tmp/fivexl-commit-<uuid>.md`.
+Follow the `writing-style` skill; the format given here wins where they conflict.
 
 ```markdown
 <type>: <short summary>
@@ -99,8 +99,8 @@ If the branch already exists remotely, `git push`. Never force-push.
   to the end of the body, keeping any text already there. Skip an issue whose
   `gh issue view <n> --repo <owner>/<repo> --json state,stateReason` reads `stateReason` `REOPENED`: a human reopened it, and
   copying the keyword would re-close it at merge.
-- Write the description in plain, direct English with the file-writing tool to
-  `/tmp/fivexl-pr-<uuid>.md`:
+- Write the description with the file-writing tool to `/tmp/fivexl-pr-<uuid>.md`.
+  Follow the `writing-style` skill; the format given here wins where they conflict.
   ```markdown
   ## Summary
   <Brief description of what this PR does>

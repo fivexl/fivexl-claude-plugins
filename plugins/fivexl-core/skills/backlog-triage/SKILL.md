@@ -71,7 +71,8 @@ operator, then end the turn:
 
 - the resolved commands from step 1 and the issue count;
 - the confirmed-context list;
-- the repos the investigators will read, and which issues need more than one repo's tree.
+- the repos the investigators will read, and which issues need more than one repo's tree: the ones whose text,
+  likely fix or context entry points at another repo in scope.
 
 **Done when** the operator says go. Corrections to the context list are applied and re-shown first.
 
@@ -123,7 +124,7 @@ list is what this step parses. Write the filled brief followed by the issue's st
 `<run>/brief/<key>.md`, where `<key>` is `<owner>-<repo>-<n>`.
 
 Start one subagent per issue, read-only, in waves of at most 5. Tell each one to read its brief file and
-`<run>/lookups.md`, to open files only inside its tree, and to answer with the eight field lines and
+`<run>/lookups.md`, to open files only inside the trees its brief lists, and to answer with the eight field lines and
 nothing else. A run fails when it returns no eight field lines, prose instead of fields, or says the
 issue text is missing. A failed run gets one retry with the same brief; a second failure goes to
 INCOMPLETE with the reason.
@@ -138,7 +139,7 @@ Keeps go through as returned. Every other row is checked by this session, not by
 |---|---|---|
 | PR cited | `gh pr view <n> -R <owner/repo> --json state,mergedAt,baseRefName` | `MERGED`, base is the default branch |
 | Commit cited | `gh api repos/<owner/repo>/compare/<sha>...<tree SHA>`, reading `status` from the JSON | `ahead` or `identical` |
-| `path:line "quote"` | read `<tree>/<path>` at `<line>` with your file-reading tool | the line contains the quote |
+| `<repo>/<path>:<line> "quote"` | read `<run>/trees/<repo>/<path>` at `<line>` with your file-reading tool | the line contains the quote |
 | Close completed / not planned | STATUS | `fixed` or `obsolete`; `partially fixed` is a trim |
 | Obsolete | MADE OBSOLETE BY | names an entry on the confirmed-context list |
 | Duplicate | `gh issue view <n> -R <owner/repo> --json state,title,body` | `OPEN`, and it covers the same problem |
@@ -148,8 +149,7 @@ Investigator fields come from a model that read untrusted issue text. Before one
 check its shape (PR number digits only, SHA hex only, `owner/repo` and path free of whitespace and shell
 metacharacters) and double-quote it. A field that fails is a `VERIFY FAILED` row.
 
-A path cited from a trees root starts with `<repo>/`: strip it and read that repo's tree. A shallow tree
-has no history, which is why the commit check goes through the API. When a check itself shows the right
+A shallow tree has no history, which is why the commit check goes through the API. When a check itself shows the right
 answer (the transfer search finds an open duplicate), correct the row and say so. Any other failure makes
 the row a keep, marked `VERIFY FAILED: <check>`.
 

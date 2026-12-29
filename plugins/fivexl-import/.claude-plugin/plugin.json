@@ -1,0 +1,8 @@
+{
+  "name": "fivexl-import",
+  "description": "Skills by other authors, copied unchanged and kept apart from FivexL's own: writing-for-agents by Matt Pocock (MIT)",
+  "version": "0.1.0",
+  "author": {
+    "name": "FivexL"
+  }
+}

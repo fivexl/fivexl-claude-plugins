@@ -19,6 +19,11 @@
       "name": "fivexl-dev",
       "source": "./plugins/fivexl-dev",
       "description": "Review Terraform modules against FivexL conventions; FivexL git and release workflow"
+    },
+    {
+      "name": "fivexl-import",
+      "source": "./plugins/fivexl-import",
+      "description": "Skills by other authors, copied unchanged: writing-for-agents, the guide for writing skills and agent instructions"
     }
   ]
 }

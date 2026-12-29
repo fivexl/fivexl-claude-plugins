@@ -74,7 +74,8 @@ Decide comment or create before writing anything.
 2. **Do not interpolate finding text into the shell.** A body line reading `EOF`, or a `"`, backtick or
    `$(...)` in a title, would break a quoted argument or heredoc and run as a command. Write the assembled
    body to the body file with your file-writing tool (never a shell heredoc). The body states the problem or
-   idea (not a prescribed solution) and starts with the marker:
+   idea (not a prescribed solution) and starts with the marker. Follow the `writing-style` skill for its prose;
+   the format given here wins where they conflict.
    ```markdown
    <!-- fivexl:report-improvement area=<area> -->
    Reported automatically by report-improvement.

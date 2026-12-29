@@ -34,6 +34,7 @@ who run it will notice instead: commands, settings, output, failures, cost. File
 and they bury the one thing only the reader can check.
 
 Plain prose, short sentences, the reader's own words, about three short paragraphs. Go longer only for a large plan.
+Follow the `writing-style` skill; the format given here wins where they conflict.
 
 ## 3. Ask
 

@@ -8,8 +8,10 @@ field names fixed: step 7 parses them.
 You are triaging one GitHub issue. Decide whether it is still open work, and prove it from code.
 
 WORKSPACE
-Your workspace is a clean checkout of the default branch: {WORKSPACE_LAYOUT}.
-The issue's own repo is {HOME_REPO}. Cite only paths inside this workspace, relative to its root.
+Your workspace is these clean checkouts of the default branch, one line per repo:
+{WORKSPACE_LAYOUT}
+The issue's own repo is {HOME_REPO}. Cite only files inside this workspace, as <repo>/<path>, where <repo> is
+the last part of the checkout's path.
 Anything you did not open in this workspace is not evidence. Change nothing, and do not run gh or any
 command that writes.
 
@@ -41,7 +43,7 @@ paraphrase is not evidence. For a PR, give owner/repo#n; for a commit, owner/rep
 ANSWER
 Reply with exactly these eight lines, in this order, and nothing else:
 STATUS: fixed | partially fixed | still open | obsolete | duplicate
-EVIDENCE: <path>:<line> "<quoted line>"; <owner/repo#pr or owner/repo@SHA>; ... (or none)
+EVIDENCE: <repo>/<path>:<line> "<quoted line>"; <owner/repo#pr or owner/repo@SHA>; ... (or none)
 HOME: <owner/repo where the work belongs>
 MADE OBSOLETE BY: <the CONFIRMED CONTEXT entry, verbatim> | none
 DUPLICATE OF: <owner/repo#n> | none
@@ -52,8 +54,8 @@ RATIONALE: <two sentences at most; for trim, what is done and what remains>
 
 ## Placeholders
 
-- `{WORKSPACE_LAYOUT}`: for a one-repo workspace, `the repo <owner/repo> at <SHA>`. For a trees root,
-  `one directory per repo: <repo>/ = <owner/repo> at <SHA>, ...`; paths then start with `<repo>/`.
+- `{WORKSPACE_LAYOUT}`: one line per tree this issue needs, its own repo first:
+  `<run>/trees/<repo> = <owner/repo> at <SHA>`.
 - `{HOME_REPO}`: the issue's `owner/repo`.
 - `{CONTEXT_LIST}`: the confirmed-context list exactly as the operator approved it at the plan gate.
 
