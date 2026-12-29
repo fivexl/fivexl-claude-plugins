@@ -158,7 +158,7 @@ hides cancelled, skipped and timed-out checks, so never gate on it.
 Green means that at least one check succeeded and none failed or is pending. Two more rules:
 
 - **Every expected check is there.** Checks register one by one after a push, so compare the names with those on recent merged PRs
-  (`gh pr list --repo <owner>/<repo> --state merged --limit 5 --json number,statusCheckRollup`). A missing name is pending: wait up to five minutes, then ask.
+  (`gh pr list --repo <owner>/<repo> --state merged --limit 5 --json number,statusCheckRollup`). Expect also each workflow at the PR head that runs on pull requests, new ones included. A missing check is pending: wait up to five minutes, then ask.
 - **A `skipped` check** is neutral when it is also skipped on those PRs, such as a deploy job that runs only on the default branch. Otherwise ask.
 
 - A run that ended without a verdict (cancelled by a newer run, runner killed, timed out) is re-run at most
@@ -189,7 +189,7 @@ Green means that at least one check succeeded and none failed or is pending. Two
    defers all of this to [rare-cases.md](rare-cases.md).
 6. **Nothing to push** and every item fixed or waived: ready to merge.
 
-**Round 2.** After wrap-up's own push, pin again. A head that is not the SHA you pushed is somebody else's push: run the review gate on it first. Then re-read CI and the reviewer's comments, scored against what the
+**Round 2.** After wrap-up's own push, pin again. A head that is not the SHA you pushed, or another base branch or merge base than the gate passed, is somebody else's change: run the review gate again first. Then re-read CI and the reviewer's comments, scored against what the
 push changed (`git diff --name-only <round-1 head-sha> <head-sha>`). Red CI: report and stop, never "merge
 anyway". Green with findings still live: ask only "merge as-is / skip PR"; there is no third push. Green
 and nothing live: ready.

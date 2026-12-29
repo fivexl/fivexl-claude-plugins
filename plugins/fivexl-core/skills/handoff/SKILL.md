@@ -31,7 +31,7 @@ Record them in the document:
 
 Only in Claude Code inside cmux: `printenv CLAUDE_CODE_SESSION_ID` and `printenv CMUX_SURFACE_ID` both print a value. Anywhere else skip the question and use **none**.
 
-Ask one question, in this order, unless a leading `continue:` answered it. **When the first prompt will start a skill (step 4), the question names that command and what it does without asking again**, for example "the new session starts with `/fivexl-core:wrap-up`, which merges the reviewed PRs and deletes finished branches". Choosing a tab is then the operator's own start of that skill. If a leading `continue:` answered the question and the skill is not `implement-plan`, still ask for a yes to the command.
+Ask one question, in this order, unless a leading `continue:` answered it. **When the first prompt will start a skill (step 4), the question names that command and what it does without asking again**, for example "the new session starts with `/fivexl-core:wrap-up`, which cleans up finished branches and asks before it merges, because the review happened in this session". Choosing a tab is then the operator's own start of that skill. If a leading `continue:` answered the question and the command is anything but a new `implement-plan` run (one with `--resume` starts building at once), still ask for a yes to the command.
 
 1. **Reset** (default): open a fresh session in a new tab and close this tab once that session has read the document.
 2. **New tab**: the same, and this tab stays open.

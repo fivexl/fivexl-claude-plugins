@@ -38,7 +38,7 @@ Run every command from the repository root, one per call, with literal values. N
    ```
 
    When the scope is only some paths, add `-- <path> <path>` at the end and list them under `Scope`.
-   When the user asked for a **commit range**, skip step 4 and use the range's tip commit as the reviewed tree, also when it is checked out: uncommitted edits are
+   When the user asked for a **commit range**, skip step 4 and use its two ends: for `A..B` the base is `A`, for `A...B` their merge base, and the reviewed tree is `B`, also when `B` is checked out: uncommitted edits are
    not part of the request and must not reach a reviewer. If you then fix something, make the scratch index first with `GIT_INDEX_FILE=<stem>.index git read-tree <tip>`.
 
 ## While fixing: one patch per finding
@@ -56,7 +56,8 @@ GIT_INDEX_FILE=<stem>.index git write-tree
 ```
 
 and save the difference between the previous tree and the new one with the `git diff` command above, as `--output=<stem>.fix-<id>.patch <previous tree> <new tree>`.
-The new tree is the previous tree of the next fix. When one change fixes two findings, both rows name the same patch.
+**Read the saved patch before you record it.** It must hold your edit and nothing else; anything else was changed by somebody else in the meantime and is
+reviewed first, as above. The new tree is the previous tree of the next fix. When one change fixes two findings, both rows name the same patch.
 An edit that belongs to no finding (a doc update, a formatter run) gets its own finding row and patch, or it counts later as unreviewed.
 
 ## Format

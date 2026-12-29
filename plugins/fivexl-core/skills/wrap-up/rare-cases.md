@@ -100,7 +100,7 @@ its reason; independent items continue.
    one file per PR, `/tmp/fivexl-wrap-up-<owner>-<repo>-pr-<number>.patch`, as separate commands:
    `git add -A`, then
    `git diff --cached --binary --full-index --no-color --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/ --output=<that path>`, then
-   `git apply --cached --check -R <that path>`, and only when that succeeds and the file is not empty, `git reset --hard`. A merge commit in `<base-old-sha>..<upper-old-sha>`, a failed fetch or a rebase
+   `git apply --cached --check -R <that path>`, then `git diff --quiet`, which fails when a file changed after the `add`. Only when both succeed and the patch is not empty: `git reset --hard`. A merge commit in `<base-old-sha>..<upper-old-sha>`, a failed fetch or a rebase
    conflict (`git rebase --abort`): report and stop that PR. `-S` as in the section above.
    ```bash
    git fetch origin

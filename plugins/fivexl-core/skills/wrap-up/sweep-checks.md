@@ -65,14 +65,15 @@ deleted with the worktree: keep. No such folder and no output means nothing to c
 - **Leading `-`** (not initialised): `ls -A <path>/<submodule>` must print nothing or report that the
   directory does not exist. Git does not report files in there, and a plain `worktree remove` deletes them.
 - **Leading `U`:** keep.
-- **Any other line** (initialised). Every nested one gets the same four commands:
+- **Any other line** (initialised). Every nested one gets the same five commands:
   ```bash
   git -C <path>/<submodule> status --porcelain --ignored=matching --untracked-files=normal --ignore-submodules=none
+  git -C <path>/<submodule> ls-files -v
   git -C <path>/<submodule> stash list
   git -C <path>/<submodule> fetch --all --prune
   git -C <path>/<submodule> log --oneline HEAD --branches --tags --not --remotes
   ```
-  Keep when the status shows anything but known caches, a stash exists, the fetch fails, or the log lists a
+  Keep when the status shows anything but known caches, `ls-files` shows a hidden edit (see above), a stash exists, the fetch fails, or the log lists a
   commit. A worktree's submodule repositories are deleted with it, local branches, tags and stashes included.
 
 A line ` M <submodule>` in a parent's status is not an edit when the submodule passed all of the above and its

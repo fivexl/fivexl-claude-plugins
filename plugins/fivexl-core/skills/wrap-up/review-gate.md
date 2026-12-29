@@ -14,7 +14,8 @@ this holds:
 - `Repository` is this repository, and the files it names exist.
 
 **Items that are not settled** do not make a record unusable, but they block the merge: a blocked lens, an `open` finding, or a `waived` entry that
-matches no message the **operator** wrote in this session. Each goes to step 3's findings list until it is fixed or waived. They are the
+matches no message the **operator** wrote in this session. **Before the first push**, ask about each one: fix, waive, or skip the PR. For a PR that is
+already open, each goes to step 3's findings list until it is fixed or waived. They are the
 only reason a `Status` of `incomplete` is acceptable. Go on with the comparison in the meantime.
 
 **No usable record: ask**, once per PR, before anything of it is pushed, opened or merged:
@@ -41,7 +42,7 @@ git -C <scratch> write-tree
 ```
 
 - Record the first output as `<merge-base>` and the last as `<reviewed-tree>`.
-- Apply each fix patch named in the table once, in the order of the table; two findings can share one. One that does not apply is
+- Every finding marked `fixed` must name a patch; a row without one counts as a missing patch. Apply each named patch once, in the order of the table; two findings can share one. One that does not apply is
   retried once after the others.
 - `<stem>.patch` or a fix patch is missing or does not apply: nothing can be compared, because a fix that was undone would look like a match. Say so and ask the question of section 4.
 - A second record of this session that continues the first (the tree of its `Base` is `<reviewed-tree>`):

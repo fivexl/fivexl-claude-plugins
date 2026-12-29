@@ -97,15 +97,8 @@ if ! mkdir "$lock" 2>/dev/null; then
   if [[ -z "$holder" ]] || kill -0 "$holder" 2>/dev/null; then
     paste_and_exit 1 "failed: another continue is running for this tab (pid ${holder:-unknown}, lock $lock)"
   fi
-  # Two runs can find the same dead lock, and the slower one would take away the faster one's new lock.
-  taken="$lock.$$"
-  mv "$lock" "$taken" 2>/dev/null || paste_and_exit 1 "failed: cannot take $lock"
-  if [[ "$(cat "$taken/pid" 2>/dev/null)" != "$holder" ]]; then
-    mv "$taken" "$lock"
-    paste_and_exit 1 "failed: another continue is running for this tab (lock $lock)"
-  fi
-  rm -rf "$taken"
-  mkdir "$lock" || paste_and_exit 1 "failed: cannot take $lock"
+  # Never taken over: two runs could find the same dead lock and both go on.
+  paste_and_exit 1 "failed: a stopped continue left its lock behind; remove $lock to use this script in this tab again"
 fi
 echo $$ >"$lock/pid" || paste_and_exit 1 "failed: cannot write $lock/pid"
 release() { [[ "$(cat "$lock/pid" 2>/dev/null)" == "$$" ]] && rm -rf "$lock"; }

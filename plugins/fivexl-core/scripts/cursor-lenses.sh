@@ -12,10 +12,7 @@ umask 077
 work="" child=""
 
 cleanup() {
-  if [[ -n "$child" ]] && kill -0 "$child" 2>/dev/null; then
-    pkill -P "$child" 2>/dev/null
-    kill "$child" 2>/dev/null
-  fi
+  [[ -z "$child" ]] || stop_child
   [[ -z "$work" ]] || rm -rf "$work"
 }
 trap cleanup EXIT
@@ -41,24 +38,25 @@ check_model() {
   [[ "$1" != auto ]] || die "pin a model id; auto can pick the caller's own model family"
 }
 
-# TERM, then KILL after 3 seconds: a child that ignores TERM would make `wait` hang.
+# TERM, then KILL after 3 seconds, to the whole process group: cursor-agent is a launcher, and its
+# worker can outlive it or ignore TERM.
 stop_child() {
-  pkill -P "$child" 2>/dev/null
-  kill "$child" 2>/dev/null
+  kill -- -"$child" 2>/dev/null
   for _ in 1 2 3; do
-    kill -0 "$child" 2>/dev/null || return 0
+    kill -0 -- -"$child" 2>/dev/null || return 0
     sleep 1
   done
-  pkill -9 -P "$child" 2>/dev/null
-  kill -9 "$child" 2>/dev/null
+  kill -9 -- -"$child" 2>/dev/null
 }
 
 # Sets $status, $code, $answered_by and $reason. The input is $work/in, the answer goes to $work/answer.
 consult() {
   local workspace=$1 model=$2 left=$3 timed_out=0
+  set -m # gives the consult its own process group
   cursor-agent -p --mode ask --trust --workspace "$workspace" --model "$model" \
     --output-format stream-json <"$work/in" >"$work/out" 2>"$work/err" &
   child=$!
+  set +m
   # Polls instead of forking a sleeping watcher, which would hold the caller's stdout open.
   while kill -0 "$child" 2>/dev/null; do
     if [[ $left -le 0 ]]; then
