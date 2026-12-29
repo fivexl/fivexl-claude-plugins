@@ -1,0 +1,31 @@
+{
+  "name": "fivexl-import",
+  "version": "0.1.0",
+  "description": "Skills by other authors, copied unchanged and kept apart from FivexL's own: writing-for-agents by Matt Pocock (MIT)",
+  "author": {
+    "name": "FivexL"
+  },
+  "homepage": "https://github.com/fivexl/fivexl-claude-plugins",
+  "repository": "https://github.com/fivexl/fivexl-claude-plugins",
+  "keywords": [
+    "skills",
+    "writing",
+    "agents"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "FivexL Import",
+    "shortDescription": "Skills by other authors, copied unchanged",
+    "longDescription": "Skills copied unchanged from other repositories, each with its source, commit and licence. First content: writing-for-agents from mattpocock/skills, the guide for writing skills, AGENTS.md and CLAUDE.md.",
+    "developerName": "FivexL",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Improve this SKILL.md."
+    ]
+  }
+}

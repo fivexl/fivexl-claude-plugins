@@ -99,7 +99,8 @@ and ask the user to confirm or adjust. Use only labels that exist; if the repo h
 
 - **[CREATE]** A clear, concise title that summarises the issue, with no type prefix.
 - **[UPDATE]** Keep the existing title unless the user wants it changed.
-- Write the description in plain, direct English with this structure (or enhance the existing one):
+- Write the description with this structure (or enhance the existing one). Follow the `writing-style` skill; the
+  format given here wins where they conflict.
 
   ```markdown
   ## Problem Statement
@@ -181,4 +182,4 @@ Notes:
 - Bodies go through `--body-file`, never shell interpolation.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.

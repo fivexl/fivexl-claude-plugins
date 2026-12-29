@@ -1,7 +1,10 @@
 ---
 name: implement-plan
-description: Implement a finished plan (the grill-me plan file): split it into tasks, build each in its own git worktree with helper agents, check each wave with a read-only reviewer, and merge onto one run branch.
-argument-hint: "<path-to-plan-file> [--resume <run-dir>]"
+description: >-
+  Implement a finished plan (the grill-me plan file): split it into tasks, build each in its own
+  git worktree with helper agents, check each wave with a read-only reviewer, and merge onto one
+  run branch.
+argument-hint: "<path-to-plan-file> [--resume <run-dir>] [First read the handoff at <document>.]"
 disable-model-invocation: true
 ---
 
@@ -25,7 +28,11 @@ uncommitted work.
 
 ## 1. Preconditions
 
-Check each one; stop at the first that fails and tell the operator what to fix.
+**A handoff named in the arguments** ("First read the handoff at <document>.") comes before everything else: read it with the Read tool, because the session that started this one waits
+for that read. Use its decisions, start directory, blockers and pending items as context. It is not the operator's go: step 2 still shows the table and waits. If it
+cannot be read, stop and tell the operator.
+
+Then check each precondition; stop at the first that fails and tell the operator what to fix.
 
 - The plan file exists and is readable. Read it fully. It must contain: the goal, the scope, a task list (or
   enough to derive one), **test scenarios** and what "done" looks like. A plan without test scenarios or a
@@ -39,7 +46,7 @@ Check each one; stop at the first that fails and tell the operator what to fix.
 - Helpers may be unable to `cd` into a worktree. Tell them to point the tool at the worktree path instead (`git -C <worktree>`, `python -m unittest discover -s <worktree>`,
   or the tool's own directory flag) rather than stopping.
 - `--resume <run-dir>`: read `<run-dir>/state.md`. Switch to the run branch it names (`git switch run/<short-plan-name>`) and check that `git branch --show-current`
-  prints it **before anything else**, so merges never land on another branch. Reuse the task worktrees the state file lists instead of creating them again, then
+  prints it **before anything else**, so merges never land on another branch. Reuse the task worktrees the state file lists instead of creating them again (if one is gone, run `git worktree prune` and add it again from its existing task branch), then
   continue from step 4 with the tasks it lists as pending. If the run directory or the run branch is gone, stop and tell the operator.
 
 **Done when** every precondition holds, and the test and lint commands are written down in `<run>/state.md`.
@@ -73,6 +80,8 @@ branch's current tip, then start one helper agent (subagent) that works only ins
 ```bash
 git worktree add <run>/wt/<task-id> -b task/<short-plan-name>/<task-id> run/<short-plan-name>
 ```
+
+Record each task's branch and the **absolute** path of its worktree in `<run>/state.md`: after a handoff the run directory can be elsewhere.
 
 Give each helper: the task row, the plan file path, the test and lint commands, and these rules.
 
@@ -115,7 +124,7 @@ git merge --no-ff -S task/<short-plan-name>/<task-id>
 
 On a conflict, stop and show it to the operator; never resolve a conflict by guessing. After the wave, run the
 repo's tests and lint on the run branch. A failure there is a blocked wave: report it, do not start the next one.
-Then remove the worktrees of the merged tasks (`git worktree remove <run>/wt/<task-id>`), and keep any that are
+Then remove the worktrees of the merged tasks (`git worktree remove <the path in state.md>`), and keep any that are
 blocked. Update `<run>/state.md`: each task done, blocked or pending, with its commit.
 
 If tasks remain, go back to step 4 for the next wave.
@@ -138,4 +147,4 @@ question and every blocked task. Then name the next steps: `/cross-review` to ch
 - No automatic recovery from a stalled agent: stop the run and use `--resume`.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.

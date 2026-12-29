@@ -34,6 +34,7 @@ who run it will notice instead: commands, settings, output, failures, cost. File
 and they bury the one thing only the reader can check.
 
 Plain prose, short sentences, the reader's own words, about three short paragraphs. Go longer only for a large plan.
+Follow the `writing-style` skill; the format given here wins where they conflict.
 
 ## 3. Ask
 
@@ -42,4 +43,4 @@ End by asking whether this captures what they intended. If another skill called 
 **Done when** the beats are covered, nothing is described by its internals, and the question is in front of the reader (or the caller asks it).
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.

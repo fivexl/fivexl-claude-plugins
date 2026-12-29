@@ -1,12 +1,15 @@
 # Credits and licences
 
+This repository is licensed under [Apache-2.0](LICENSE), except the parts by other authors named below, which keep their own licences.
+
 - The skills in `plugins/fivexl-core` are adapted from an internal team plugin that Andrey Devyatkin shared on
   10 November 2026 so the skills can be used across the company.
-  They are rewritten to be generic: no organisation or project names, Claude Code and Codex instead of Cursor.
+  They are rewritten to be generic: no organisation or project names, and they run in Claude Code and Codex.
+  They match **version 1.16.0** of that plugin, at commit `a9977df` (2026-12-05). Start the next comparison from there.
 - The design of the loop (issues, align, implement, review, follow-ups) is from Andrey Devyatkin's talk
   "From Autocomplete to Autonomous".
 - **Matt Pocock's skills** (https://github.com/mattpocock/skills, MIT licence):
-  - `plugins/fivexl-core/skills/writing-great-skills` (including `GLOSSARY.md`) is based on his `writing-great-skills` skill (the upstream repository has since renamed or replaced it; the closest current skill is `writing-for-agents`).
+  - `plugins/fivexl-import/skills/writing-for-agents` is an unchanged copy of his [`writing-for-agents`](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents) skill; its `SOURCE.md` names the commit.
   - `plugins/fivexl-core/skills/grill-me` is adapted from his [`grill-me`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me) and [`grilling`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) skills: the interview methodology is his.
   - `plugins/fivexl-core/skills/handoff` is adapted from his [`handoff`](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) skill.
 
@@ -36,22 +39,37 @@
   SOFTWARE.
   ```
 
-## Changes from the original team plugin
-The skills of `fivexl-core` were adapted from the team plugin Andrey Devyatkin shared. Besides removing organisation and project names, these changes were made on purpose. They are listed so a comparison with the original shows no surprises.
+- ***The Elements of Agent Style*** by yzhao062 (https://github.com/yzhao062/agent-style), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): `plugins/fivexl-core/skills/writing-style` contains its `RULES.md` and its
+  compact rules, both unchanged. The scope, the precedence rule and the openSTE rule around them are not part of that work.
+- **openSTE** (https://github.com/openste/openste, MIT licence): one rule in `writing-style` is reworded from its guideline 1.0.
 
-- **`wrap-up` asks before it merges.** The original says typing `/wrap-up` is the authorisation to merge the in-scope pull requests that pass the gates. This version authorises only cleanup and issue updates, and ends step 1 with a plan and a question. This is the biggest behaviour change and is open for Andrey's decision.
-- **Guards of the original that are not ported:** the shell guard scripts (`cwd-in-use.sh`, `session-prs.py`, `cursor-lenses.sh`), the live-lock check for worktrees that another session may use, the reflog recovery of the pre-pull commit, and the rule that a blocked review lens stops an unattended merge. `handoff` now lists pull requests with `gh pr list` instead of reading the session transcript.
-- **`implement-plan` replaces `goal-run`.** `goal-run` needs cmux and its control program; `implement-plan` is a lighter skill written for this store.
-- **`cross-review`:** a "report only" mode and a consent note before code goes to another vendor were added. The style lens, the backend choice and the Cursor cross-read were removed.
-- **`codex`:** a consent section was added. The `cursor` and `grok` consult skills are not part of this store.
-- **`grill-me`:** plans must now contain test scenarios and a done criterion, because `implement-plan` refuses plans without them.
-- **`explain-change`** was rewritten (one vocabulary, completion checks, a size limit).
-- **`wrap-up` step 9** files loose ends from handoffs, and has a path for repositories without CI and for remote branches of merged pull requests.
-- **`report-improvement`** files only into private `fivexl` repositories.
-- **Every skill** ends with a short line that offers `report-improvement`.
-- **`backlog-triage`:** the investigators no longer run through the `cursor-agent` backend and its probe (they are read-only subagents), clusters of related issues were added, there is a path for "decline every row", and tracking issues use a plain search instead of `create-issue`. Remnants of the original's multi-repository workspace layout ("trees root") are still in the text; a single repository works as described.
-- **`allowed-tools` lists** of the original skills were not carried over, so Claude Code asks for each command until the user allows it.
-- **`create-issue`:** the fixed project board and its "position in the backlog" question became an optional step. **`pr`:** the audit of the PR body by `style-review` is gone (that skill is not ported).
-- **`report-improvement`:** the consolidated `--from <run-dir>` mode was removed; it also creates its `skill-improvement` label when missing. **`grill-me`:** the backend question and the Cursor fallback were removed.
-- **`wrap-up` asks before it files** session friction and loose ends, where the original filed friction without asking. **`handoff`** keeps the original's relay mode, but no skill in this store uses it.
-- **Not ported:** `daily-status`, `sentry-triage`, `sso-elevator`, `style-review`, `teach`, `writing-style`, the `code-simplifier` agent and the Cursor hooks.
+## Changes from the original team plugin
+
+These differences are on purpose. They are listed so that the next comparison with the original shows no surprises.
+
+**Not ported**
+- `goal-run`, which needs cmux and its own control program. `implement-plan` is a lighter skill written for this store. The relay mode of `handoff` went with it.
+- `daily-status`, `sentry-triage`, `sso-elevator`, `style-review`, `teach`, the `code-simplifier` agent and the Cursor hooks. Without `style-review`, `cross-review` has no style lens and
+  `pr` does not audit the pull request body.
+- The original's own import plugin (`codebase-design`, `domain-modeling`).
+- The Cursor cross-read in every review, and the question which backend runs the lenses, in `cross-review` and `grill-me`.
+- The `cursor-agent` backend of `backlog-triage`; its investigators are read-only subagents.
+- The consolidated `--from <run-dir>` mode of `report-improvement`.
+- The script that reads pull requests from the session transcript; `handoff` uses `gh pr list`.
+- The `allowed-tools` lists, so Claude Code asks for each command until the user allows it.
+
+**Different behaviour**
+- `wrap-up` merges without a question only against a review record that `cross-review` wrote in the same session, and compares the pull request with the patch in that record. It asks before it
+  files loose ends as issues. In a repository without CI it runs the local tests.
+- `wrap-up` keeps a worktree that holds any ignored or untracked file outside known caches.
+- `handoff` lists closing the old tab as its first and default choice, and closes it only after the new session has read the document.
+- `cross-review` has a "report only" mode, writes the review record, and asks before code goes to each vendor.
+- `cursor` stands in for Codex on a pinned model from outside the session's own family, never on automatic model choice.
+- `grill-me` plans must contain test scenarios and a done criterion, because `implement-plan` refuses plans without them.
+- `explain-change` was rewritten: one vocabulary, completion checks, a size limit.
+- `backlog-triage` groups related issues into clusters, has a path for "decline every row", and creates tracking issues after a plain search instead of through `create-issue`.
+- `create-issue` treats the project board as an optional step.
+- `report-improvement` files only into `fivexl` repositories, treats every report as public and leaves out local details, and creates its `skill-improvement` label when it is missing.
+- `writing-for-agents` replaces the original's `writing-great-skills`, which its author has renamed and rewritten.
+- Every FivexL skill except `report-improvement` ends with a short line that points to it; the `fivexl-core` skills file the report without asking.
