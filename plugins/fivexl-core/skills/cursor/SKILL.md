@@ -69,7 +69,7 @@ Anything but `ok` is a **failed consult**, and so is an answer that is only a qu
 Another skill sends you here when its Codex consult could not run or failed (the `codex` skill defines a failed consult). Go down this ladder and stop at the first rung that answers:
 
 1. **The operator refused to send code outside:** go straight to rung 3. Do not ask about, probe or call another vendor.
-2. **Cursor, on a pinned model outside the host session's family.** Not installed or not logged in: go to rung 3 without a question. Otherwise get consent for Cursor, pick and probe as above, then run it with the brief Codex would have had.
+2. **Cursor, on a pinned model outside the host session's family.** Not installed or not logged in: go to rung 3 without a question. Otherwise pick and probe as above (neither sends code), get consent for Cursor and the maker of that model, then run it with the brief Codex would have had.
    Attach the whole diff or plan, untracked files included. Label the result: "Cursor (`<model>`) stood in for Codex: `<reason>`".
 3. **A read-only in-session subagent** with the same brief. Label it: "in-session reviewer, same model family, not an outside read: `<reason>`".
 

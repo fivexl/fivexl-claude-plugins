@@ -11,7 +11,7 @@
 # also log each status line to <doc minus .md>.continue.log.
 # Exit: 0 started or printed, 1 failed, 2 bad arguments (nothing opened), 3 unknown (may have
 # started), 4 not Claude Code inside cmux, 5 reset started the session but this tab stayed open.
-# "Started" means the new session's transcript holds a Read result for <doc>.
+# "Started" means the new session's transcript holds Read results that cover all of <doc>.
 
 set -uo pipefail
 
@@ -97,7 +97,15 @@ if ! mkdir "$lock" 2>/dev/null; then
   if [[ -z "$holder" ]] || kill -0 "$holder" 2>/dev/null; then
     paste_and_exit 1 "failed: another continue is running for this tab (pid ${holder:-unknown}, lock $lock)"
   fi
-  { rm -rf "$lock" && mkdir "$lock"; } || paste_and_exit 1 "failed: cannot take $lock"
+  # Two runs can find the same dead lock, and the slower one would take away the faster one's new lock.
+  taken="$lock.$$"
+  mv "$lock" "$taken" 2>/dev/null || paste_and_exit 1 "failed: cannot take $lock"
+  if [[ "$(cat "$taken/pid" 2>/dev/null)" != "$holder" ]]; then
+    mv "$taken" "$lock"
+    paste_and_exit 1 "failed: another continue is running for this tab (lock $lock)"
+  fi
+  rm -rf "$taken"
+  mkdir "$lock" || paste_and_exit 1 "failed: cannot take $lock"
 fi
 echo $$ >"$lock/pid" || paste_and_exit 1 "failed: cannot write $lock/pid"
 release() { [[ "$(cat "$lock/pid" 2>/dev/null)" == "$$" ]] && rm -rf "$lock"; }
@@ -139,20 +147,37 @@ def same(path):
         return False
 
 
-def is_proof(line):
+def lines_read(line):
+    """The document's line numbers that this transcript entry shows, and its total; None for any other entry."""
     try:
         entry = json.loads(line)
         result = entry["toolUseResult"]
         blocks = entry["message"]["content"]
-        return (
+        shown = result["file"]
+        if (
             entry["type"] == "user"
             and not entry.get("isSidechain")
             and result["type"] == "text"
-            and same(result["file"]["filePath"])
+            and same(shown["filePath"])
             and any(b["type"] == "tool_result" and not b.get("is_error") for b in blocks)
-        )
+        ):
+            first = int(shown["startLine"])
+            return range(first, first + int(shown["numLines"])), int(shown["totalLines"])
     except (ValueError, KeyError, TypeError, AttributeError):
-        return False
+        pass
+    return None
+
+
+def read_whole(transcript):
+    """A long document can take several reads; a partial one may miss a blocker near its end."""
+    covered = set()
+    for line in transcript:
+        part = lines_read(line)
+        if part:
+            covered.update(part[0])
+            if covered.issuperset(range(1, part[1] + 1)):
+                return True
+    return False
 
 
 end, seen = time.time() + limit, False
@@ -162,14 +187,14 @@ while True:
             seen = True
             try:
                 with open(path, encoding="utf-8", errors="replace") as transcript:
-                    if any(is_proof(line) for line in transcript):
+                    if read_whole(transcript):
                         sys.exit(0)
             except OSError:
                 pass
     if time.time() >= end:
         break
     time.sleep(min(1, max(0, end - time.time())))
-print("the session started but has not read the document" if seen else "no session transcript appeared")
+print("the session started but has not read the whole document" if seen else "no session transcript appeared")
 sys.exit(1)
 PY
 )" || paste_and_exit 3 "unknown: ${why:-the transcript check failed} within ${limit}s; look at $new before pasting"

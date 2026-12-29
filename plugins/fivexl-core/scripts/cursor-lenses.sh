@@ -41,6 +41,18 @@ check_model() {
   [[ "$1" != auto ]] || die "pin a model id; auto can pick the caller's own model family"
 }
 
+# TERM, then KILL after 3 seconds: a child that ignores TERM would make `wait` hang.
+stop_child() {
+  pkill -P "$child" 2>/dev/null
+  kill "$child" 2>/dev/null
+  for _ in 1 2 3; do
+    kill -0 "$child" 2>/dev/null || return 0
+    sleep 1
+  done
+  pkill -9 -P "$child" 2>/dev/null
+  kill -9 "$child" 2>/dev/null
+}
+
 # Sets $status, $code, $answered_by and $reason. The input is $work/in, the answer goes to $work/answer.
 consult() {
   local workspace=$1 model=$2 left=$3 timed_out=0
@@ -51,8 +63,7 @@ consult() {
   while kill -0 "$child" 2>/dev/null; do
     if [[ $left -le 0 ]]; then
       timed_out=1
-      pkill -P "$child" 2>/dev/null
-      kill "$child" 2>/dev/null
+      stop_child
       break
     fi
     sleep 1
@@ -62,9 +73,9 @@ consult() {
   code=$?
   child=""
 
-  answered_by=$(python3 -I - "$work/out" "$work/answer" <<'PY'
+  answered_by=$(python3 -I - "$work/out" "$work/answer" "$work/error" <<'PY'
 import json, sys
-model, answer = "", ""
+model, answer, error = "", "", ""
 for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
     try:
         event = json.loads(line)
@@ -76,6 +87,11 @@ for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
         model = event.get("model") or model
     if event.get("type") == "result" and not event.get("is_error"):
         answer = str(event.get("result") or "").strip()
+    elif event.get("type") == "result":
+        error = str(event.get("result") or "").strip()
+if error:
+    with open(sys.argv[3], "w", encoding="utf-8") as out:
+        out.write(error + "\n")
 if answer:
     with open(sys.argv[2], "w", encoding="utf-8") as out:
         out.write(answer + "\n")
@@ -83,7 +99,8 @@ print(model)
 PY
   )
   # Errors are plain text, and a bad model id dumps the whole roster, so keep only the start.
-  reason=$(cat "$work/err" "$work/out" | tr '\n' ' ' | cut -c1-300)
+  [[ -e "$work/error" ]] || : >"$work/error"
+  reason=$(cat "$work/error" "$work/err" "$work/out" | tr '\n' ' ' | cut -c1-300)
 
   if [[ $timed_out -eq 1 ]]; then
     status="timed-out"

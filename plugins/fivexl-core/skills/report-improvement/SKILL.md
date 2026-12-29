@@ -9,6 +9,9 @@ argument-hint: "<title and what & why> --area <area> [--repo fivexl/<name>]"
 
 # report-improvement: file an improvement idea as an issue
 
+**The project can turn this off.** When its `AGENTS.md` or `CLAUDE.md`, or the user, says not to file improvement reports or to ask first, that wins over this
+skill and over every skill that calls it: file nothing without a yes, and say in one line what you would have filed.
+
 > `/tmp/...` in this skill means the temp directory of the OS, as an absolute path (see [worktree-safe shell](../references/worktree-safe-shell.md), "Temp files").
 
 File one skill or tooling improvement idea as a GitHub issue, or as a comment on the issue that already
@@ -55,8 +58,8 @@ Decide comment or create before writing anything.
    ```bash
    gh issue list --repo <repo> --state all --search '<keywords from title and area>' --limit 20
    ```
-3. A **strong match** is an issue carrying the same marker, or an open issue whose title clearly covers this
-   improvement. No strong match: step 3. Strong match: step 4.
+3. A **strong match** is an **open** issue about the same problem. The marker only narrows the search: two problems with one skill carry the same marker and
+   stay two issues. A closed issue about the same problem is not a match: create a new one and name the closed one in its body. No strong match: step 3. Strong match: step 4.
 
 **Done when** the finding is classified as create or comment.
 

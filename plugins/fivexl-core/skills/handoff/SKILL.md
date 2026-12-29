@@ -31,7 +31,7 @@ Record them in the document:
 
 Only in Claude Code inside cmux: `printenv CLAUDE_CODE_SESSION_ID` and `printenv CMUX_SURFACE_ID` both print a value. Anywhere else skip the question and use **none**.
 
-Ask one question, in this order, unless a leading `continue:` answered it:
+Ask one question, in this order, unless a leading `continue:` answered it. **When the first prompt will start a skill (step 4), the question names that command and what it does without asking again**, for example "the new session starts with `/fivexl-core:wrap-up`, which merges the reviewed PRs and deletes finished branches". Choosing a tab is then the operator's own start of that skill. If a leading `continue:` answered the question and the skill is not `implement-plan`, still ask for a yes to the command.
 
 1. **Reset** (default): open a fresh session in a new tab and close this tab once that session has read the document.
 2. **New tab**: the same, and this tab stays open.
@@ -82,7 +82,7 @@ A file under the OS temp directory or the session scratchpad may be gone when th
 
 ### During an `implement-plan` run
 
-Give the exact line that continues the run: `/fivexl-core:implement-plan <absolute plan path> --resume <absolute run dir>`.
+Give the exact line that continues the run: `/fivexl-core:implement-plan <absolute plan path> --resume <absolute run dir>` (in Codex `$implement-plan ...`).
 
 First check that the run directory is durable, so not under the OS temp directory or the session scratchpad. If it is not, copy everything in it except `wt/` to a folder beside the handoff document and use that folder in the line. The task worktrees stay where they are; list them as `ephemeral`. Work committed on their branches is safe. Uncommitted work in them is an unapplied patch, handled as above.
 
@@ -97,7 +97,7 @@ List the PRs you opened, from GitHub and not from recall alone. Find the repo wi
 
 ## 4. Continue
 
-**The first prompt.** By default the script tells the new session to read the document and follow its next action. When the next action is a skill that only a person may start (`implement-plan`, `create-issue`, `pr`, `wrap-up` and the like), pass a prompt that starts it: `/<plugin>:<skill> <arguments> First read the handoff at <document>.` For a plan that is `/fivexl-core:implement-plan <absolute plan path> First read the handoff at <document>.`
+**The first prompt.** By default the script tells the new session to read the document and follow its next action. When the next action is a skill that only a person may start (`implement-plan`, `create-issue`, `pr`, `wrap-up` and the like), pass a prompt that starts it: `/<plugin>:<skill> <arguments> First read the handoff at <document> with the Read tool.` For a plan that is `/fivexl-core:implement-plan <absolute plan path> First read the handoff at <document> with the Read tool.` In Codex a skill starts with `$<skill>` instead of `/<plugin>:<skill>`.
 
 **Reset or new tab:** with the document complete, run this as the turn's last action, with a tool timeout of 300 seconds. It waits up to 180 seconds for the new session to read the document.
 

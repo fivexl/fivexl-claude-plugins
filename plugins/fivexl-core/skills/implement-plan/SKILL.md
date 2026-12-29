@@ -81,6 +81,8 @@ branch's current tip, then start one helper agent (subagent) that works only ins
 git worktree add <run>/wt/<task-id> -b task/<short-plan-name>/<task-id> run/<short-plan-name>
 ```
 
+Record each task's branch and the **absolute** path of its worktree in `<run>/state.md`: after a handoff the run directory can be elsewhere.
+
 Give each helper: the task row, the plan file path, the test and lint commands, and these rules.
 
 - Write the tests for the task first, from the plan's test scenarios, then the code.
@@ -122,7 +124,7 @@ git merge --no-ff -S task/<short-plan-name>/<task-id>
 
 On a conflict, stop and show it to the operator; never resolve a conflict by guessing. After the wave, run the
 repo's tests and lint on the run branch. A failure there is a blocked wave: report it, do not start the next one.
-Then remove the worktrees of the merged tasks (`git worktree remove <run>/wt/<task-id>`), and keep any that are
+Then remove the worktrees of the merged tasks (`git worktree remove <the path in state.md>`), and keep any that are
 blocked. Update `<run>/state.md`: each task done, blocked or pending, with its commit.
 
 If tasks remain, go back to step 4 for the next wave.

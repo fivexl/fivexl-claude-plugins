@@ -97,9 +97,12 @@ There are two ways a skill starts, and the table above says which one each skill
   Claude never starts these on its own. We use this for skills that **change things**: merging pull requests, creating issues or pull requests, building code, cleaning up branches.
   In the files this is `disable-model-invocation: true` for Claude Code, and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex.
 - **Automatic:** you do not type anything. Claude loads the skill itself when your request matches the skill's description. For example, asking "what does this change do?"
-  loads `explain-change`. These skills are meant to be safe to start on their own: they read and advise. Three do a little more, by design: `cross-review` applies safe, behaviour-preserving fixes after it has
-  merged its findings (and only reports when you ask for "report only"), `handoff` starts a new session and closes the old tab after you choose that, and `report-improvement` files an issue or comment in this private skills repository and creates its `skill-improvement` label when missing. None of them merges, pushes or
-  changes anything else. You can still type any name to force a skill.
+  loads `explain-change`. These skills are meant to be safe to start on their own: they read and advise. Three do a little more, by design:
+  - `cross-review` applies safe, behaviour-preserving fixes after it has merged its findings. Ask for "report only" to get findings alone.
+  - `handoff` starts a new session and closes the old tab, after you choose that. When the new session starts with a "you run it" skill, the question names the command, so your choice starts it.
+  - `report-improvement` files an issue or comment in this private skills repository, and creates its `skill-improvement` label when missing.
+
+  None of them merges, pushes or changes anything else. You can still type any name to force a skill.
 
 The rule of thumb: if a skill could change something you did not ask for, it is "you run it".
 
@@ -185,7 +188,7 @@ The style follows the `request-aws-access` skill in `terraform-aws-sso-elevator`
 - Start with the preconditions to check. Stop at the first one that fails and tell the user.
 - Never guess values (addresses, account ids, names). Ask.
 - For anything with side effects (changing settings, pushing, requesting access), show the exact command and get the user's yes first.
-  The one exception is `/wrap-up`: typing it is the yes, within the limits described above.
+  Two exceptions: typing `/wrap-up` is the yes, within the limits described above, and `report-improvement` files into private `fivexl` repositories without asking.
 - Give results as a table: what the user sees, what it means, what to do.
 - One skill, one task. No secrets, tokens, customer names or account ids.
 

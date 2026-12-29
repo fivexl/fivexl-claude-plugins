@@ -49,7 +49,7 @@ class HeaderError(ValueError):
 def yaml_scalar(value):
     """Return a one-line YAML scalar as text, or raise HeaderError where a YAML parser would fail or cut the value short."""
     if value.startswith('"'):
-        m = re.fullmatch(r'"((?:[^"\\]|\\(?:[0abtnvfre "/\\N_LP]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}))*)"(?:\s+#.*)?', value)
+        m = re.fullmatch(r'"((?:[^"\\]|\\(?:[0abtnvfre "/\\N_LP]|x[0-9A-Fa-f]{2}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}))*)"(?:\s+#.*)?', value)
         if not m:
             raise HeaderError("a double-quoted value is not closed or has an unknown escape")
         return m.group(1).replace('\\"', '"')
@@ -66,7 +66,7 @@ def yaml_scalar(value):
         raise HeaderError("an unquoted value contains ': ', which YAML reads as a new key; use a block scalar (>-)")
     if re.search(r"\s#", value):
         raise HeaderError("an unquoted value contains ' #', which YAML reads as a comment; use a block scalar (>-)")
-    return value
+    return {"true": True, "false": False}.get(value, value)
 
 
 def parse_yaml(lines):
@@ -83,6 +83,8 @@ def parse_yaml(lines):
         key, value = m.group(1), (m.group(2) or "").strip()
         if key in data:
             raise HeaderError(f"'{key}' appears twice")
+        if value.startswith("#"):
+            value = ""
         block = []
         while i < len(lines) and (not lines[i].strip() or lines[i][0] in " \t"):
             block.append(lines[i])
@@ -96,7 +98,7 @@ def parse_yaml(lines):
                 if any(len(b) - len(b.lstrip()) < indent for b in filled):
                     raise HeaderError("a line of the block is indented less than its first line")
                 data[key] = " ".join(b.strip() for b in filled)
-            elif value.startswith("#") or (not value and not filled):
+            elif not value and not filled:
                 data[key] = ""
             elif value:
                 data[key] = yaml_scalar(" ".join([value] + [b.strip() for b in filled]))
@@ -128,7 +130,7 @@ def codex_starts_it(skill_dir):
         policy = parse_yaml(path.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")).get("policy")
     except (OSError, HeaderError):
         return True
-    return not (isinstance(policy, dict) and policy.get("allow_implicit_invocation") == "false")
+    return not (isinstance(policy, dict) and policy.get("allow_implicit_invocation") is False)
 
 
 marketplace = load_json(ROOT / ".claude-plugin" / "marketplace.json")
@@ -159,7 +161,7 @@ for plugin in plugins:
             continue
         if meta.get("name") != folder:
             errors.append(f"{rel}: name '{meta.get('name')}' differs from the folder '{folder}'")
-        if not meta.get("description"):
+        if not isinstance(meta.get("description"), str) or not meta["description"]:
             errors.append(f"{rel}: no description")
         elif len(meta["description"]) > 1024:
             errors.append(f"{rel}: description is {len(meta['description'])} characters (limit 1024)")
@@ -169,7 +171,7 @@ for plugin in plugins:
                 errors.append(f"{rel}: an imported skill needs a SOURCE.md with its repository, path, commit and licence")
         elif folder != "report-improvement" and "report-improvement" not in tail:
             errors.append(f"{rel}: must end with the friction line that points to report-improvement")
-        user_run = meta.get("disable-model-invocation") == "true"
+        user_run = meta.get("disable-model-invocation") is True
         if folder in USER_RUN and not user_run:
             errors.append(f"{rel}: a skill that changes things must set disable-model-invocation: true")
         if folder in USER_RUN and codex_starts_it(skill_md.parent):

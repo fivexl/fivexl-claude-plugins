@@ -23,7 +23,8 @@ Out of scope: agent instruction files, because rewording an instruction changes 
 - anything inside the `scripts/` directory of a skill, agent or plugin.
 
 For those, load the `fivexl-import:writing-for-agents` skill. If it is not available, say so and give the user
-the command that installs it: `claude plugin install fivexl-import@fivexl-plugins`.
+the command that installs it: `claude plugin install fivexl-import@fivexl-plugins`, or in Codex
+`codex plugin add fivexl-import@fivexl-plugins`.
 
 Leave vendored files as they are. In this skill that is `references/RULES.md`, whose BAD examples must stay
 intact.

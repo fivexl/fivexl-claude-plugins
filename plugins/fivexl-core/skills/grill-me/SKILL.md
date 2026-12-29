@@ -90,7 +90,7 @@ Overwrite `<plan-path>` with the final plan, following `writing-style`; the form
 - **Settled by spike**: what you ran and what it showed, for each fact the plan rests on that you checked rather than assumed, with the recorded shape of any output the code will parse
 - Open risks and unresolved questions
 
-Then stop. Report the plan path, the chosen approach, the confirmed constraints and the unresolved items. Ask which next step to take. In Claude Code (`printenv CLAUDE_CODE_SESSION_ID` prints a value) offer:
+Then stop. Report the plan path, the chosen approach, the confirmed constraints and the unresolved items. Ask which next step to take. In Claude Code inside cmux (`printenv CLAUDE_CODE_SESSION_ID` and `printenv CMUX_SURFACE_ID` both print a value) offer:
 
 ```
 implement, reset this tab   a fresh session reads the handoff and starts implement-plan; this tab closes (default)
@@ -106,9 +106,9 @@ The first three run the `handoff` skill as your last action, with these argument
 - `continue: new-tab implement the plan at <plan-path>`
 - `continue: none implement the plan at <plan-path>`
 
-`handoff` builds the first prompt, offers another choice when a reset would lose a running job, and outside cmux gives the operator a line to paste. For another next action, name it in place of "implement the plan at".
+`handoff` builds the first prompt, offers another choice when a reset would lose a running job, and prints a line to paste when no tab is opened. `create-issue` is for the operator to start: give them `/create-issue` with the plan path. For another next action, name it in place of "implement the plan at".
 
-In any other client, offer `implement-plan <plan-path>`, `handoff`, `create-issue` and keep grilling, for the operator to start.
+In Claude Code outside cmux, leave out the first two choices; "handoff only" is the default and prints the line that starts the next session. In any other client, offer `implement-plan <plan-path>`, `handoff`, `create-issue` and keep grilling, for the operator to start.
 
 The operator may direct something else. What you must never do is treat their confirmation in section 3, or their choice of a tab, as permission to edit files: the new session's `implement-plan` still shows its task table and waits for a go. If the operator directs implementation in this session, the interview is over: say that you are leaving `grill-me`, and proceed outside it.
 
