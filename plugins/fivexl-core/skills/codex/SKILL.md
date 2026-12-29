@@ -23,29 +23,26 @@ Follow [worktree-safe shell](../references/worktree-safe-shell.md) for every com
 
 A Codex consult reads the folder it is pointed at and sends what it reads to OpenAI. Read-only stops it from writing, not from reading: it can read every file, including ignored and untracked
 ones such as `.env`. So, before the first consult in a session, say that once and ask, unless the operator has already agreed in this session. Always ask when the repository holds customer
-data or secrets, or the operator has said code must not leave. A "no" is treated like a missing CLI: the consult is skipped and the calling skill uses its labelled fallback.
-Point `-C` at the smallest folder that answers the question, not at the repository root, and pass the files that matter on stdin.
+data or secrets, or the operator has said code must not leave. A "no" means no code leaves: the consult is skipped, no other vendor is asked instead, and a calling skill uses its labelled in-session reviewer.
+Point `-C` at the smallest folder that answers the question, and pass the files that matter on stdin.
 
 ## Invocation
 
 ```bash
-codex exec --sandbox read-only --skip-git-repo-check -C <ABS_REPO_ROOT> "<prompt>"
+codex exec --sandbox read-only --skip-git-repo-check -C <abs dir> --output-last-message /tmp/fivexl-codex-<uuid>-answer.md "<prompt>" < /dev/null
 ```
+
+Run it in the foreground with a 10-minute shell timeout. A consult started as a background command can end with exit code 0 and no answer.
 
 - **`--sandbox read-only` is not optional.** A consult answers a question; it must not change the repo as
   a side effect. Never pass `--dangerously-bypass-approvals-and-sandbox` or `-s workspace-write`.
-- **`-C <ABS_REPO_ROOT>`** sets the working root, which grounds Codex's relative paths. Pass the repo you
-  want it to reason about (the current repo by default).
-- **`--skip-git-repo-check`** lets the root be a folder that holds several repos but is not one itself.
-  Codex refuses such a folder by default. A read-only sandbox makes no edits, so the check guards nothing here.
-- **Do not use `--add-dir`.** It grants writable directories, which is useless under `read-only` and the
-  opposite of what a consult wants.
-- **Pass file content on stdin** when the file sits outside the working root, for example a plan under
-  `/tmp`. Codex appends piped stdin to the prompt as a `<stdin>` block:
-
-  ```bash
-  codex exec --sandbox read-only --skip-git-repo-check -C <ABS_REPO_ROOT> "<prompt>" < /tmp/fivexl-codex-<uuid>.md
-  ```
+- **`--output-last-message`** puts the answer alone in its own file; read that file, not the printed transcript. Use a fresh `<uuid>` per
+  run, so an old answer cannot pass for a new one.
+- **Stdin is always redirected.** With nothing to attach it is `< /dev/null`; otherwise Codex can wait forever for input. To attach a diff
+  or a plan, redirect that file instead: `< <file>`. Codex appends it to the prompt as a `<stdin>` block.
+- **`-C <abs dir>`** sets the working root, which grounds Codex's relative paths.
+- **`--skip-git-repo-check`** lets the root be a folder that is not a repo. A read-only sandbox makes no edits, so the check guards nothing here.
+- **Do not use `--add-dir`.** It grants writable directories, the opposite of what a consult wants.
 
 ## Writing the prompt
 
@@ -53,11 +50,22 @@ Codex has none of this conversation's context, and a vague prompt wastes the cal
 constraints it must respect and what a useful answer looks like. Where a claim can be checked against the
 repo, ask it to cite files rather than opine.
 
+Start every prompt with: "Do this yourself. Do not run skills, plugins or review workflows, do not start subagents, and do not ask questions: nobody can
+answer. If something is unclear, state your assumption and continue." Codex may have these same skills installed and would otherwise start one of them.
+
+**Facts about another repo:** Codex cannot fetch in a read-only sandbox. Run `git -C <repo> fetch origin` yourself for each repo it will check, and tell it to
+read `origin/<default-branch>` (`git show origin/<default-branch>:<path>`), not the checkout. If a fetch fails or is refused, say in the prompt and in your report how old the refs are.
+
+## A failed consult
+
+A consult **failed** when the exit code is not zero, the answer file is missing or empty, or the answer is only a question or a request to proceed. A failed consult never
+means "no findings". Retry once; after a second failure treat Codex as unavailable.
+
 ## When Codex is unavailable
 
-If `codex` is not on `PATH`, do not silently drop the consult. Say it is skipped, name what it would have
-covered, and let the caller decide how to proceed: a calling skill may have its own fallback. Install
-with `npm install -g @openai/codex`.
+It is not on `PATH`, not logged in, or it failed twice. Do not silently drop the consult: say it is skipped, why, and what it would have covered. Never retry a missing CLI.
+A calling skill continues with "Standing in for Codex" in the [`cursor`](../cursor/SKILL.md) skill. In a direct consult, offer that as a choice.
+Install with `npm install -g @openai/codex`.
 
 ## Reporting back
 

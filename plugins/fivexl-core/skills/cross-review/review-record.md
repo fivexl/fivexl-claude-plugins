@@ -1,0 +1,101 @@
+# Review record
+
+The record says exactly what was reviewed and what became of each finding. `wrap-up` reads it to decide whether a merge needs a question, and compares
+patches with it, so a patch that holds more or less than was reviewed gives a wrong answer. It is proof only in the session that wrote it.
+
+`<stem>` is the record's path without `.md`. The files next to it: `<stem>.patch`, `<stem>.fix-<id>.patch` and `<stem>.index` (scratch).
+Run every command from the repository root, one per call, with literal values. None of them touches the real index or the working tree.
+
+## Before the review: save what will be reviewed
+
+1. Get the path: `bash <skill base dir>/../../scripts/agent-doc-path.sh review <slug>`.
+2. Read the values. The base of a branch is its merge base with the default branch; when only uncommitted work is reviewed it is `HEAD`.
+
+   ```bash
+   git merge-base origin/<default-branch> HEAD
+   git rev-parse HEAD
+   git rev-parse --path-format=absolute --git-path index
+   git ls-files --others --exclude-standard
+   ```
+
+3. Write `<stem>.md` in the format below with status `incomplete`. This also creates the folder.
+4. Copy the index and bring the copy up to the working tree. Name each in-scope untracked file yourself; never add a file that holds secrets.
+   Leave the third command out when there are none.
+
+   ```bash
+   cp <index path> <stem>.index
+   GIT_INDEX_FILE=<stem>.index git add -u
+   GIT_INDEX_FILE=<stem>.index git add -- <untracked file> <untracked file>
+   GIT_INDEX_FILE=<stem>.index git write-tree
+   ```
+
+   The last command prints the **reviewed tree**. It covers committed, staged, unstaged and the named untracked changes, as the files are on disk now.
+5. Save the patch. The flags keep the user's diff settings from producing a patch that does not apply:
+
+   ```bash
+   git diff --binary --full-index --no-color --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/ --output=<stem>.patch <base> <reviewed tree>
+   ```
+
+   When the scope is only some paths, add `-- <path> <path>` at the end and list them under `Scope`.
+   For a range that is not checked out, skip step 4 and use the range's tip commit as the reviewed tree.
+
+## While fixing: one patch per finding
+
+Before the first fix, run `git add -u` and `git write-tree` on the scratch index again. A different tree means the files changed during the review: show that
+difference to the operator and review it before going on.
+
+Then fix one finding at a time. After each fix:
+
+```bash
+GIT_INDEX_FILE=<stem>.index git add -u
+GIT_INDEX_FILE=<stem>.index git add -- <file the fix created>
+GIT_INDEX_FILE=<stem>.index git write-tree
+```
+
+and save the difference between the previous tree and the new one with the `git diff` command above, as `--output=<stem>.fix-<id>.patch <previous tree> <new tree>`.
+The new tree is the previous tree of the next fix. When one change fixes two findings, both rows name the same patch.
+An edit that belongs to no finding (a doc update, a formatter run) gets its own finding row and patch, or it counts later as unreviewed.
+
+## Format
+
+```markdown
+# Review record: <what was reviewed>
+
+## Repository
+<owner>/<repo>, <absolute path of the checkout>
+
+## Base
+<full SHA>
+
+## Head
+<full SHA of HEAD when the review started>
+
+## Scope
+<committed range, staged, unstaged; each untracked file by name; any path limit; what was left out and why>
+
+## Reviewed patch
+<stem>.patch
+Reviewed tree: <tree id>
+
+## Lenses
+| Lens | Ran by | Outcome |
+|---|---|---|
+| <lens> | in-session subagent | done |
+| cross-read | Codex, or the labelled stand-in | done |
+
+## Findings
+| Id | Finding | Disposition | Fix patch |
+|---|---|---|---|
+| 1 | <file, line, what is wrong> | fixed | <stem>.fix-1.patch |
+| 2 | <...> | waived | |
+
+Waiver of finding 2: "<the operator's own message>"
+
+## Status
+complete
+```
+
+- **Outcome** is `done`, `blocked` or `waived`. **Disposition** is `fixed`, `waived`, `not a defect` or `open`.
+- A **waiver**, of a finding or a blocked lens, quotes the operator's own message on a line below the table. Without that message it stays `open` or `blocked`.
+- `not a defect` needs its reason in the finding cell.
+- **Status** is `complete` only when no lens is `blocked` and no finding is `open`; otherwise `incomplete`.
