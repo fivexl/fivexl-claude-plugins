@@ -380,7 +380,7 @@ command for the operator to run.
 
 ## 9. Find the loose ends
 
-**Skill and tooling friction is filed without asking**: a confusing skill step, a tooling bug, a missing guard, something that
+**Skill and tooling friction is filed without asking**, as a public issue with no local details: a confusing skill step, a tooling bug, a missing guard, something that
 cost effort for no reason. Run the `report-improvement` skill once per finding, with an explicit `--area`. Skip a
 finding that was already filed in this session, and keep its URL.
 
@@ -401,7 +401,7 @@ say "file them" and you create the issue with `gh issue create --repo <owner>/<r
 Keep every returned URL for step 10. The source is this session's own observations and the handoffs, not a
 repo-wide TODO scan. An empty list is a valid result; say so.
 
-**Done when** each friction finding is filed, and each project item is filed, declined by the operator, or dropped as a duplicate.
+**Done when** each friction finding is filed or reported as `not filed`, and each project item is filed, declined by the operator, or dropped as a duplicate.
 
 ## 10. Score the checklist, then remove your own worktree
 

@@ -1,8 +1,8 @@
 ---
 name: report-improvement
 description: >-
-  File a skill or tooling improvement idea as a GitHub issue in the plugin store, unattended, after a
-  duplicate search. Use when a skill wasted effort (a confusing step, a missing guard, a tooling bug)
+  File a skill or tooling improvement idea as a public GitHub issue in the plugin store, unattended, after a
+  duplicate search and with all local details left out. Use when a skill wasted effort (a confusing step, a missing guard, a tooling bug)
   and the idea should be recorded for the maintainers, or when wrap-up files session friction.
 argument-hint: "<title and what & why> --area <area> [--repo fivexl/<name>]"
 ---
@@ -17,8 +17,24 @@ skill and over every skill that calls it: file nothing without a yes, and say in
 File one skill or tooling improvement idea as a GitHub issue, or as a comment on the issue that already
 covers it. It runs **unattended**: never ask clarifying questions, file (or comment) directly. One call
 files one finding.
-Never put secrets, tokens, customer names or project data in a title or body: say what is wrong with the skill, not
-what the project contained.
+
+## The issue is public
+
+`fivexl/fivexl-claude-plugins` is a public repository. Anyone can read a title, body or comment the moment you post it, search engines
+index it, and deleting it later does not take it back. Nobody checks the text before it goes out, so you do.
+
+Write only about the skill: its name, the step, what the instructions said, what went wrong, and what would have helped. Leave out every
+local detail, in the title, the body, the comment and the search keywords:
+
+- names of customers, organisations, people, projects, repositories, branches, hosts and internal tools;
+- file paths, URLs, issue and pull request numbers of other repositories, account ids, ARNs, IP and email addresses;
+- code, diffs, commands with real arguments, log or error output, and anything quoted from the conversation or the project's files;
+- secrets and tokens, even expired or shortened ones.
+
+Use a placeholder such as `acme/api` or `<path>` where an example needs one. Retell an error message in your own words, unless it comes from the
+skill's own script and holds no local value. If the finding makes no sense without a local detail, or names no
+step or cause that a maintainer could act on, **do not file it**: tell the user in one line what the finding was, then print
+`report-improvement: not filed, <needs local details | too vague>`.
 
 `gh` needs network access. Follow [worktree-safe shell](../references/worktree-safe-shell.md) and read it
 before running any command: every recipe here follows it.
@@ -27,8 +43,7 @@ before running any command: every recipe here follows it.
 
 The target is `fivexl/fivexl-claude-plugins` unless `--repo <owner>/<name>` names another. The owner must be
 `fivexl`: any other owner is **refused**, not filed. Print `report-improvement: refused, owner must be fivexl`
-and stop. The target must also be **private** (`gh repo view <repo> --json isPrivate` says `true`): a public target is refused too, because a body can quote session text.
-Before writing the body, take out anything that looks like a secret, a token, a customer name or an internal address, and describe the friction in general words.
+and stop. The rules in "The issue is public" hold for every target, private ones too.
 Call the target `<repo>` and write it literally into each command.
 
 Every issue and comment body goes through a file (steps 3 and 4 explain why). Fix the path now:
@@ -39,7 +54,7 @@ write and the `--body-file`, posting one finding's text under another's title, p
 
 The input is the finding: a title, what happened and why it matters, and `--area` (the skill or tool
 concerned, such as `backlog-triage` or `git-worktrees`). Severity (`low`, `medium`, `high`) is optional.
-With no `--area`, use `area=direct`.
+With no `--area`, or when the area is an internal tool or a project's own skill, use `area=direct`.
 
 **Done when** the target passed the owner check and the body-file path is fixed.
 
@@ -49,7 +64,7 @@ Decide comment or create before writing anything.
 
 1. The stable marker for the finding is `<!-- fivexl:report-improvement area=<area> -->`.
 2. Search open **and** closed issues (`gh issue list` has `--state all`; `gh search issues` does not).
-   `area` and `title` are free text, so never interpolate them raw into a double-quoted argument: a
+   Take the keywords from a title already cleaned as "The issue is public" says. `area` and `title` are free text, so never interpolate them raw into a double-quoted argument: a
    `$(...)` or backtick would execute. Put each value into a **single-quoted** `--search` argument and
    escape any embedded single quote as `'\''` (it's becomes it'\''s):
    ```bash
@@ -78,7 +93,8 @@ Decide comment or create before writing anything.
    `$(...)` in a title, would break a quoted argument or heredoc and run as a command. Write the assembled
    body to the body file with your file-writing tool (never a shell heredoc). The body states the problem or
    idea (not a prescribed solution) and starts with the marker. Follow the `writing-style` skill for its prose;
-   the format given here wins where they conflict.
+   the format given here wins where they conflict. Then read the title and the file once more against the list in "The issue is public", and
+   rewrite or drop whatever is on it. Post only after that check.
    ```markdown
    <!-- fivexl:report-improvement area=<area> -->
    Reported automatically by report-improvement.
@@ -100,7 +116,7 @@ Decide comment or create before writing anything.
 
 Converge, do not duplicate. If the matched issue already fully covers the new detail, **skip** and print
 `report-improvement: already covered by <url>`. Otherwise write the comment body to the body file (not a
-heredoc) and post it:
+heredoc), check it against "The issue is public" as in step 3, and post it:
 
 ```markdown
 <!-- fivexl:report-improvement area=<area> -->
@@ -118,8 +134,8 @@ gh issue comment <issue-number> --repo <repo> --body-file <body-file>
 ## Output
 
 Print the created or commented issue URL as the **final line**, so the calling skill can surface it
-(wrap-up's closing checklist, for example). If nothing was filed, the final line is the `already covered`
-or `refused` message instead.
+(wrap-up's closing checklist, for example). If nothing was filed, the final line is the `already covered`,
+`refused` or `not filed` message instead.
 
 ## Wiring it into a plugin
 
@@ -133,12 +149,12 @@ the friction line at the end of every skill covers the case where a skill itself
 > task.
 
 The call is unattended and cheap, so the agent files the finding and keeps working. A finding describes the skill
-and what went wrong with it, never secrets, tokens, customer names or data from the project: the issue is visible to
-everyone with access to the store repository. The maintainers read
+and what went wrong with it, never anything from the project: the issue is public. The maintainers read
 the `skill-improvement` issues in `fivexl/fivexl-claude-plugins` and feed them into the next round of
 [backlog-triage](../backlog-triage/SKILL.md).
 
 ## Done means
 
 The finding either created a new issue, added a comment to its matching issue, or was skipped as already
-covered, and the resulting URL was printed on the final line. A refused owner files nothing.
+covered, and the resulting URL was printed on the final line. A refused owner, or a finding that needs local details, files nothing.
+Nothing posted contains a local detail.

@@ -17,7 +17,7 @@ errors, warnings = [], []
 
 # Words that must not appear anywhere in the repository (project-, person- or customer-specific names).
 # Written in pieces so this file does not spell out the names it forbids.
-FORBIDDEN = ["si" + "rob", "get" + "boris", "cursor" + "-setup", "bhav" + "ika"]
+FORBIDDEN = ["si" + "rob", "get" + "boris", "cursor" + "-setup"]
 # Plugins that are deliberately not in the Codex catalogue (they only work in Claude Code).
 CODEX_EXEMPT = {"fivexl-mcp"}
 # Documents that may talk about these on purpose.

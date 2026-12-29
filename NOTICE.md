@@ -1,5 +1,7 @@
 # Credits and licences
 
+This repository is licensed under [Apache-2.0](LICENSE), except the parts by other authors named below, which keep their own licences.
+
 - The skills in `plugins/fivexl-core` are adapted from an internal team plugin that Andrey Devyatkin shared on
   10 November 2026 so the skills can be used across the company.
   They are rewritten to be generic: no organisation or project names, and they run in Claude Code and Codex.
@@ -68,6 +70,6 @@ These differences are on purpose. They are listed so that the next comparison wi
 - `explain-change` was rewritten: one vocabulary, completion checks, a size limit.
 - `backlog-triage` groups related issues into clusters, has a path for "decline every row", and creates tracking issues after a plain search instead of through `create-issue`.
 - `create-issue` treats the project board as an optional step.
-- `report-improvement` files only into private `fivexl` repositories, and creates its `skill-improvement` label when it is missing.
+- `report-improvement` files only into `fivexl` repositories, treats every report as public and leaves out local details, and creates its `skill-improvement` label when it is missing.
 - `writing-for-agents` replaces the original's `writing-great-skills`, which its author has renamed and rewritten.
 - Every FivexL skill except `report-improvement` ends with a short line that points to it; the `fivexl-core` skills file the report without asking.
