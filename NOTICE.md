@@ -56,7 +56,6 @@ These differences are on purpose. They are listed so that the next comparison wi
 - The Cursor cross-read in every review, and the question which backend runs the lenses, in `cross-review` and `grill-me`.
 - The `cursor-agent` backend of `backlog-triage`; its investigators are read-only subagents.
 - The consolidated `--from <run-dir>` mode of `report-improvement`.
-- The script that reads pull requests from the session transcript; `handoff` uses `gh pr list`.
 - The `allowed-tools` lists, so Claude Code asks for each command until the user allows it.
 
 **Different behaviour**

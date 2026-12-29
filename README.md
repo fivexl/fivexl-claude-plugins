@@ -156,7 +156,7 @@ plugins/<plugin-name>/
   skills/<skill-name>/SKILL.md       one skill: name and description in the header, instructions below
   skills/<skill-name>/agents/openai.yaml   Codex settings of a skill; required for "you run it" skills
   skills/references/                 shared helper files that several skills of the plugin read
-  scripts/                           shared shell scripts that skills run
+  scripts/                           shared scripts that skills run
 ```
 A marketplace lists plugins, and a plugin bundles skills. A reusable prompt is written as a skill too: Claude Code treats `skills/<name>/SKILL.md` as
 something that can be run by name. A skill can keep helper files (briefs, scripts, templates) next to its `SKILL.md`.

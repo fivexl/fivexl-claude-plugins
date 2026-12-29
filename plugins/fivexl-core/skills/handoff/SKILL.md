@@ -88,12 +88,21 @@ First check that the run directory is durable, so not under the OS temp director
 
 ### PRs created this session
 
-List the PRs you opened, from GitHub and not from recall alone. Find the repo with `gh repo view --json nameWithOwner`, then run `gh pr list --repo <owner>/<repo> --author "@me" --state all --search "created:>=<YYYY-MM-DD>" --json number,title,state,url,createdAt`, with the date the session started. Read the JSON directly.
+Take this list from the session transcripts, not from recall alone. Run `python3 <skill base dir>/../../scripts/session-prs.py <transcript>` (`python` on Windows) once for the current session and once for every lineage transcript that is not `unavailable`. It prints the URL of each successful `gh pr create`, in any repo. For the current session, `<transcript>` is:
 
-- Keep only PRs this session opened: match them against the branches you pushed and what the conversation shows. List each as `<owner/repo>#<n> <title> - <STATE>`, whatever the state.
-- Add PRs you remember opening in another repo or another way, labelled `(from recall)`, and check each with `gh pr view <url> --json state,title`. A lookup that fails with `NOT_FOUND` is dropped; any other failure is marked `unverified`.
-- Nothing found and nothing recalled: `none found`. A `gh` failure (not logged in, no network): `unavailable (<reason>)`, never "none".
-- State the known misses next to the list: PRs opened by subagents in their own sessions and PRs in repos you did not search.
+- Claude Code: the value of `$CLAUDE_CODE_SESSION_ID`, written out. The script finds the file.
+- Codex: the path of the newest `~/.codex/sessions/**/*.jsonl` whose first `session_meta` record has this session's `cwd`.
+
+**Fallback, when the script exits non-zero for a session:** search GitHub for that session's PRs. Find the repo with `gh repo view --json nameWithOwner`, then run `gh pr list --repo <owner>/<repo> --author "@me" --state all --search "created:>=<YYYY-MM-DD>" --json number,title,state,url,createdAt`, with the date that session started. Keep only PRs that session opened: match them against the branches it pushed and what the conversation or its handoff shows.
+
+Then build the list, reading all JSON directly:
+
+- Check each URL with `gh pr view <url> --json state,title` and list it as `<owner/repo>#<n> <title> - <STATE>`, whatever the state. A lookup that fails with `NOT_FOUND` or "Could not resolve to a PullRequest" is dropped; any other failure is marked `unverified`.
+- Drop a PR that session did not open. The script can also pick up a URL that another command in the same call printed, or one that `gh` reported as already existing.
+- Add PRs you remember opening another way (web UI, MCP), labelled `(from recall)`, and check them the same way.
+- List each PR once, even when several transcripts, the fallback or recall name it. Use the label only when recall is the sole source.
+- Nothing found and nothing recalled: `none found in transcript`, or `none found` when the fallback was used. When the fallback fails too (not logged in, no network): `unavailable (<the script's reason>; <the gh reason>)` for that session, never "none".
+- State the known misses next to the list: PRs opened by subagents (they have their own transcripts), PRs opened by a `gh pr create` that ran inside a script or in the background, or that was written `gh -R <repo> pr create`, and, when the fallback was used, PRs in repos you did not search.
 
 ## 4. Continue
 
