@@ -128,8 +128,8 @@ no organisation or infrastructure names, **Claude Code as the main tool and Code
 | Feedback | When a skill wastes effort, an improvement issue is filed in this repository without asking | `report-improvement` |
 
 `implement-plan` is a simpler replacement for the original team's automated runner: it works in waves and needs the operator's go at the start.
-Codex is optional. When it is missing or fails, `cursor-agent` stands in with a model from outside the session's own family, and when that is not possible either, a labelled in-session
-reviewer does. You are asked before code goes to each vendor. If you refuse to send code outside, no vendor is called.
+Codex and Cursor are both optional, and nothing asks about a tool you do not have. When Codex is missing or fails, `cursor-agent` stands in if it is installed, with a model from outside the
+session's own family. Otherwise a labelled in-session reviewer does. You are asked before code goes to each vendor. If you refuse to send code outside, no vendor is called.
 
 **Where documents are kept.** In Claude Code, plans, handoffs and review records are written to `~/.agents/claude/<project>/<date>/`, so they survive a reboot. In other tools they go to the
 temp directory of the operating system. Nothing deletes them for you.

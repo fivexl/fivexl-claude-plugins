@@ -16,6 +16,8 @@ Follow [worktree-safe shell](../references/worktree-safe-shell.md) for every com
 
 ## Consent
 
+Run `command -v grok` first: when it prints nothing, ask no consent question and go to "When Grok is unavailable".
+
 The consent rule of the [`codex`](../codex/SKILL.md) skill applies, **per vendor**: a yes to Codex or Cursor is not a yes to xAI.
 Say also that Grok can read any file on the machine, not only the folder it is pointed at.
 The first line of `grok models` names the login. When it is another company's (`You are logged in with cursor.com`), name that company too.

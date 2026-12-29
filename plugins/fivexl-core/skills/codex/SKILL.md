@@ -21,6 +21,8 @@ Follow [worktree-safe shell](../references/worktree-safe-shell.md) for every com
 
 ## Consent: your code leaves the machine
 
+Run `command -v codex` first: when it prints nothing, ask no consent question and go to "When Codex is unavailable".
+
 A Codex consult reads the folder it is pointed at and sends what it reads to OpenAI. Read-only stops it from writing, not from reading: it can read every file, including ignored and untracked
 ones such as `.env`. So, before the first consult in a session, say that once and ask, unless the operator has already agreed in this session. Always ask when the repository holds customer
 data or secrets, or the operator has said code must not leave. A "no" means no code leaves: the consult is skipped, no other vendor is asked instead, and a calling skill uses its labelled in-session reviewer.
