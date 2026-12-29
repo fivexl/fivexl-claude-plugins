@@ -18,3 +18,7 @@ jobs:
           python-version: "3.12"
       - name: Check manifests, skills and README
         run: python scripts/check_repo.py
+      - name: Install pytest
+        run: python -m pip install pytest==9.2.0
+      - name: Test the plugin scripts
+        run: python -m pytest -q plugins/fivexl-core/scripts/tests
