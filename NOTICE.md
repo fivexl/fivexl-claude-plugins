@@ -70,4 +70,4 @@ These differences are on purpose. They are listed so that the next comparison wi
 - `create-issue` treats the project board as an optional step.
 - `report-improvement` files only into private `fivexl` repositories, and creates its `skill-improvement` label when it is missing.
 - `writing-for-agents` replaces the original's `writing-great-skills`, which its author has renamed and rewritten.
-- Every FivexL skill except `report-improvement` ends with a short line that offers it.
+- Every FivexL skill except `report-improvement` ends with a short line that points to it; the `fivexl-core` skills file the report without asking.

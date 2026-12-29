@@ -74,4 +74,4 @@ conclusions, say so plainly and keep the disagreement legible: that friction is 
 outside model. Flag anything Codex asserts that you can see is wrong about the repo.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.

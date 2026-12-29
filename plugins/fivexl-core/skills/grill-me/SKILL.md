@@ -113,4 +113,4 @@ In any other client, offer `implement-plan <plan-path>`, `handoff`, `create-issu
 The operator may direct something else. What you must never do is treat their confirmation in section 3, or their choice of a tab, as permission to edit files: the new session's `implement-plan` still shows its task table and waits for a go. If the operator directs implementation in this session, the interview is over: say that you are leaving `grill-me`, and proceed outside it.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.

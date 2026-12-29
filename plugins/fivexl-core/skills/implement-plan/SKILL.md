@@ -145,4 +145,4 @@ question and every blocked task. Then name the next steps: `/cross-review` to ch
 - No automatic recovery from a stalled agent: stop the run and use `--resume`.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.

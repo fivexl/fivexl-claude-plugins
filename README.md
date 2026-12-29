@@ -70,7 +70,7 @@ Use a **throwaway repository**, never a real one: some skills merge, push and fi
 4. `/grill-me` with "plan issues 1 and 2". Answer its questions. It writes a plan file and asks how to continue; choose to stop here.
 5. `/implement-plan <the plan file>`. It builds in separate worktrees and merges onto a run branch. Nothing is pushed.
 6. Ask "review this change" (`cross-review` starts by itself), then `/pr` to push and open the pull request.
-7. `/wrap-up`, in the same session as the review, merges it, closes the issues and cleans up. If a step wasted your time, say so: the skill offers `report-improvement`.
+7. `/wrap-up`, in the same session as the review, merges it, closes the issues and cleans up. If a step wastes effort, the skill files a report about it by itself (see "Improvement reports").
 
 ## Which skill when
 | I want to... | Use |
@@ -115,7 +115,7 @@ It stops for red CI, unresolved findings and a deploy precondition stated in the
 
 ## The loop (`fivexl-core`)
 One loop for every change. Each step is a skill, and the output of a step feeds the next. The skills are written to work for any project:
-no organisation or infrastructure names, **Claude Code as the main tool and Codex as the independent second opinion**. Try them on real work and report what wastes effort with `report-improvement`.
+no organisation or infrastructure names, **Claude Code as the main tool and Codex as the independent second opinion**. Try them on real work; what wastes effort is reported back by itself (see "Improvement reports").
 
 | Step | What happens | Skill |
 |---|---|---|
@@ -125,7 +125,7 @@ no organisation or infrastructure names, **Claude Code as the main tool and Code
 | 3. Implement | Agents build the plan, each in its own git worktree | `implement-plan` |
 | 4. Review | Independent reviews by lenses plus another model (Codex, or Cursor in its place) that never saw the conversation | `cross-review`, `codex`, `cursor` |
 | 5. Follow-ups | Merge, close issues, clean up, and file the loose ends as new issues; the next round starts from them | `wrap-up`, `create-issue`, `pr` |
-| Feedback | When a skill wastes effort, file an improvement issue back to this repository | `report-improvement` |
+| Feedback | When a skill wastes effort, an improvement issue is filed in this repository without asking | `report-improvement` |
 
 `implement-plan` is a simpler replacement for the original team's automated runner: it works in waves and needs the operator's go at the start.
 Codex is optional. When it is missing or fails, `cursor-agent` stands in with a model from outside the session's own family, and when that is not possible either, a labelled in-session
@@ -133,6 +133,17 @@ reviewer does. You are asked before code goes to each vendor. If you refuse to s
 
 **Where documents are kept.** In Claude Code, plans, handoffs and review records are written to `~/.agents/claude/<project>/<date>/`, so they survive a reboot. In other tools they go to the
 temp directory of the operating system. Nothing deletes them for you.
+
+### Improvement reports
+When a step of a skill was unclear, missing or wasted effort, the agent files an issue in this private repository without asking and gives you the link. `/wrap-up` does the same for
+what it finds at the end of a session. Reports carry the label `skill-improvement`, a second report of the same problem becomes a comment, and `/backlog-triage` ranks them.
+
+- **What a report may say:** what went wrong with the skill, in general words. Never secrets, customer names or project data. Everyone with access to this repository can read it.
+- **To report problems outside a skill run too,** add this line to your project's `AGENTS.md` or `CLAUDE.md`: "When you see a skill waste effort, call the `report-improvement` skill with
+  a title, what happened and `--area <skill name>`, then carry on with the task."
+- **To turn reports off in a project,** add this line instead: "Never file improvement reports from this project; ask me first."
+
+`fivexl-dev` and `fivexl-mcp` skills still ask before they file, and the skills in `fivexl-import` do not report at all.
 
 ## How it is organised
 ```

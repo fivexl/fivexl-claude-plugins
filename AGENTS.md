@@ -9,7 +9,7 @@ package to build. Its job is to give the whole team the same good skills; read `
 - A skill must work in **any** repository: no customer, project or personal names, no account ids, no secrets.
 - Claude Code and Codex are the supported tools: every skill runs in them. Cursor is consulted only, through the `cursor` skill. Never write a skill that assumes it runs inside Cursor.
 - Grok is consulted only, through the `grok` skill. <!-- grok -->
-- Every FivexL skill except `report-improvement` ends with the friction line that points to `report-improvement`. Copy it from an existing skill.
+- Every FivexL skill except `report-improvement` ends with the friction line that points to `report-improvement`. Copy it from an existing `fivexl-core` skill, where it files the report without asking.
 - Keep skills short. Put rarely used detail into a reference file next to `SKILL.md` and link it.
 - A skill that changes something (merges, creates issues or pull requests, builds code) sets `disable-model-invocation: true`, so it only runs when a person types it. Codex ignores
   that setting, so the skill also needs `agents/openai.yaml` with `policy.allow_implicit_invocation: false`. Two exceptions are by design: `cross-review` (applies safe fixes to local files, or only reports when asked) and `report-improvement` (files an issue in this skills repository).

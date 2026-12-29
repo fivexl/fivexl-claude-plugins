@@ -119,4 +119,4 @@ Leave out the last argument for the default prompt. Then act on what it prints:
 **Done when** the document path is reported, and either `started` or `still open` was seen or the operator has what they need to start the next session by hand.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.

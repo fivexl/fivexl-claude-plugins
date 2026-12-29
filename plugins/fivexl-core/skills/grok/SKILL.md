@@ -18,6 +18,7 @@ Follow [worktree-safe shell](../references/worktree-safe-shell.md) for every com
 
 The consent rule of the [`codex`](../codex/SKILL.md) skill applies, **per vendor**: a yes to Codex or Cursor is not a yes to xAI.
 Say also that Grok can read any file on the machine, not only the folder it is pointed at.
+The first line of `grok models` names the login. When it is another company's (`You are logged in with cursor.com`), name that company too.
 
 ## Invocation
 
@@ -53,4 +54,4 @@ Do not switch to another vendor on your own. `grok login` signs in; the user run
 Give Grok's actual position, not a smoothed version, name the model, and say plainly where it disagrees with this session. Flag anything it asserts that you can see is wrong about the repo.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.

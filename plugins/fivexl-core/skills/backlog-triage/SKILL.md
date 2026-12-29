@@ -235,4 +235,4 @@ End with a ledger (done, failed, skipped), one line per row, each with its link.
 - Helper agents are read-only by instruction, not by the operating system. The trees are throwaway copies.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.
