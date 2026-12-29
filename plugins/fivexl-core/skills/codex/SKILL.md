@@ -66,7 +66,7 @@ means "no findings". Retry once; after a second failure treat Codex as unavailab
 ## When Codex is unavailable
 
 It is not on `PATH`, not logged in, or it failed twice. Do not silently drop the consult: say it is skipped, why, and what it would have covered. Never retry a missing CLI.
-A calling skill continues with "Standing in for Codex" in the [`cursor`](../cursor/SKILL.md) skill. In a direct consult, offer that as a choice.
+A calling skill continues with "Standing in for Codex" in the [`cursor`](../cursor/SKILL.md) skill. In a direct consult, offer Cursor as a choice only when `command -v cursor-agent` finds it.
 Install with `npm install -g @openai/codex`.
 
 ## Reporting back
