@@ -67,6 +67,9 @@ Run it as the `codex` skill says, with the saved patch on stdin. That skill also
 When Codex is missing or failed, or the operator refused, follow "Standing in for Codex" in the [`cursor`](../cursor/SKILL.md) skill.
 Never drop the cross-read silently.
 
+**The user named Cursor or Grok** ("review this with Cursor"): run that consult on the saved patch as well, as its own skill says and with its own consent, and record it
+as one more lens.
+
 **Done when** the chosen lenses and the cross-read (or its labelled stand-in) have all been started.
 
 ## 2. Merge findings

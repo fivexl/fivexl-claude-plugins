@@ -37,7 +37,8 @@ gh pr list --repo <owner>/<repo> --state merged --limit 5 --json number,statusCh
 Repeat the first two every 30 seconds until something appears, for at least five minutes after the last push.
 
 - Something appears: wait for it and gate on it.
-- Nothing appears, but recent merged PRs had checks: CI is missing here, not absent. Report and stop that PR.
+- Nothing appears, but recent merged PRs had checks, or the PR head has a file in `.github/workflows/` that runs on pull requests or on a push to this branch: CI is
+  missing here, not absent. Report and stop that PR.
 - Nothing appears, and recent merged PRs had none either (or there are none): the repo has **no CI**. Any
   failed lookup means you do not know: report and stop.
 
@@ -95,21 +96,23 @@ its reason; independent items continue.
 1. Record two SHAs and type them literally from here on: `<base-old-sha>`, the base's final pre-squash head
    (`gh pr view <base> --repo <owner>/<repo> --json headRefOid`), and `<upper-old-sha>`, the upper's current head on GitHub. The
    local branch must be at that same commit; if not, report and stop that PR.
-2. `gh pr edit <upper> --repo <owner>/<repo> --base <default-branch>`.
-3. In the upper PR's worktree, with a clean tree. Park any uncommitted cross-review fixes first as a patch,
+2. In the upper PR's worktree, with a clean tree. Park any uncommitted cross-review fixes first as a patch,
    one file per PR, `/tmp/fivexl-wrap-up-<owner>-<repo>-pr-<number>.patch`, as separate commands:
-   `git add -A`, then `git diff --cached --binary --output=<that path>`, then, after checking that the file
-   exists and is not empty, `git reset --hard`. A merge commit in `<base-old-sha>..<upper-old-sha>`, a failed fetch or a rebase
+   `git add -A`, then
+   `git diff --cached --binary --full-index --no-color --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/ --output=<that path>`, then
+   `git apply --cached --check -R <that path>`, and only when that succeeds and the file is not empty, `git reset --hard`. A merge commit in `<base-old-sha>..<upper-old-sha>`, a failed fetch or a rebase
    conflict (`git rebase --abort`): report and stop that PR. `-S` as in the section above.
    ```bash
    git fetch origin
    git rebase -S --no-autostash --no-update-refs --onto origin/<default-branch> <base-old-sha> <upper branch>
    git range-diff --no-color <base-old-sha>..<upper-old-sha> origin/<default-branch>..HEAD
    ```
-4. Every `range-diff` line must be `=`, and every signed commit must still be signed. Anything else:
+3. Every `range-diff` line must be `=`, and every signed commit must still be signed. Anything else:
    `git reset --keep <upper-old-sha>`, report, stop. Name the parked patch file, so that it is not lost.
-5. Apply the fixes step 3 approved (`git apply <patch path>` for the parked ones), run the repo's documented
-   checks (failure: report and stop, push nothing), commit, and run the [review gate](review-gate.md) on `HEAD` before the push.
+4. Apply the fixes step 3 approved (`git apply <patch path>` for the parked ones), run the repo's documented
+   checks (failure: report and stop, push nothing), commit, and run the [review gate](review-gate.md) on `HEAD` before the push,
+   with the default branch as the base branch. The PR on GitHub is still unchanged, so stopping here leaves nothing half done.
+5. `gh pr edit <upper> --repo <owner>/<repo> --base <default-branch>`.
 6. `git push --force-with-lease=refs/heads/<pr-branch>:<upper-old-sha> origin HEAD:refs/heads/<pr-branch>`. This is the
    upper PR's one wrap-up push, its round 2: run step 3 on the new head. Red CI stops it, live findings get "merge as-is / skip", and there is
    no further push.

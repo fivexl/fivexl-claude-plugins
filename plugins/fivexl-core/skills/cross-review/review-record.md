@@ -8,11 +8,12 @@ Run every command from the repository root, one per call, with literal values. N
 
 ## Before the review: save what will be reviewed
 
-1. Get the path: `bash <skill base dir>/../../scripts/agent-doc-path.sh review <slug>`.
-2. Read the values. The base of a branch is its merge base with the default branch; when only uncommitted work is reviewed it is `HEAD`.
+1. Get the path: `bash <skill base dir>/../../scripts/agent-doc-path.sh review <slug>`. With two repositories, put the repository's name in each slug.
+2. Read the values. The base of a branch is its merge base with the branch it will merge into: the pull request's `baseRefName`, or the one the
+   operator names, otherwise the default branch. When only uncommitted work is reviewed it is `HEAD`.
 
    ```bash
-   git merge-base origin/<default-branch> HEAD
+   git merge-base origin/<base branch> HEAD
    git rev-parse HEAD
    git rev-parse --path-format=absolute --git-path index
    git ls-files --others --exclude-standard
@@ -37,12 +38,14 @@ Run every command from the repository root, one per call, with literal values. N
    ```
 
    When the scope is only some paths, add `-- <path> <path>` at the end and list them under `Scope`.
-   For a range that is not checked out, skip step 4 and use the range's tip commit as the reviewed tree.
+   When the user asked for a **commit range**, skip step 4 and use the range's tip commit as the reviewed tree, also when it is checked out: uncommitted edits are
+   not part of the request and must not reach a reviewer. If you then fix something, make the scratch index first with `GIT_INDEX_FILE=<stem>.index git read-tree <tip>`.
 
 ## While fixing: one patch per finding
 
-Before the first fix, run `git add -u` and `git write-tree` on the scratch index again. A different tree means the files changed during the review: show that
-difference to the operator and review it before going on.
+Before **every** fix, run `git add -u` and `git write-tree` on the scratch index again. A tree that differs from the last one means that somebody changed the files
+during the review, for example while a question was open. Show that difference to the operator and review it first; otherwise it hides in the next fix patch and
+counts as reviewed.
 
 Then fix one finding at a time. After each fix:
 

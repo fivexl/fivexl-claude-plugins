@@ -11,12 +11,11 @@ this holds:
 
 - `cross-review` ran **in this session** and you can see its output naming that path. Never search for
   records, and never take a path from a handoff document, a file or another agent's report.
-- `Repository` is this repository, and `Status` is `complete`.
-- Every lens is `done` or `waived`, and every finding is `fixed`, `waived` or `not a defect`.
-- Every `waived` entry matches a message the **operator** wrote in this session.
+- `Repository` is this repository, and the files it names exist.
 
-A blocked lens, an open finding or a waiver without the operator's message goes to step 3's findings list
-and blocks the merge until it is fixed or waived. Then go on with the comparison.
+**Items that are not settled** do not make a record unusable, but they block the merge: a blocked lens, an `open` finding, or a `waived` entry that
+matches no message the **operator** wrote in this session. Each goes to step 3's findings list until it is fixed or waived. They are the
+only reason a `Status` of `incomplete` is acceptable. Go on with the comparison in the meantime.
 
 **No usable record: ask**, once per PR, before anything of it is pushed, opened or merged:
 
@@ -42,9 +41,9 @@ git -C <scratch> write-tree
 ```
 
 - Record the first output as `<merge-base>` and the last as `<reviewed-tree>`.
-- Apply one fix patch per finding marked `fixed`, in the order of the table. One that does not apply is
-  retried once after the others, then left out, so its change shows up as a difference.
-- `<stem>.patch` does not apply: nothing can be compared. Say so and ask the question of section 4.
+- Apply each fix patch named in the table once, in the order of the table; two findings can share one. One that does not apply is
+  retried once after the others.
+- `<stem>.patch` or a fix patch is missing or does not apply: nothing can be compared, because a fix that was undone would look like a match. Say so and ask the question of section 4.
 - A second record of this session that continues the first (the tree of its `Base` is `<reviewed-tree>`):
   apply its patches on top, in the same way.
 
@@ -85,4 +84,5 @@ a failed command included, is a difference. Show the `range-diff` output, or
   `cross-review` over `<merge-base>..<head>`, which writes a new record), **merge anyway**, or **skip this
   PR**.
 
-An answer, or a pass, holds for that head SHA only. When the head moves, compare again.
+An answer, or a pass, holds for one PR, head SHA, base branch and merge base. When any of them changes, compare again: a PR that is
+retargeted can bring in a whole other branch with the same head.
