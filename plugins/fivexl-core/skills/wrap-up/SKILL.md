@@ -176,7 +176,7 @@ Green means that at least one check succeeded and none failed or is pending. Two
 3. **Review gate.** Run [review-gate.md](review-gate.md) on `<head-sha>`, showing item 2's findings with any question it asks. A
    pass or an answer from step 2 still counts while the head, the base branch and the merge base are the same. After a new
    `cross-review`, its open items and blocked lenses join the findings list, and its own fixes land uncommitted in the PR's worktree.
-4. **Findings list.** If non-empty, ask per item: fix or waive (offer fix all / waive all, or skip the PR). `rare` security findings come last, all in
+4. **Findings list.** If non-empty, ask per item: fix or waive (offer fix all / waive all, or skip the PR). `rare` security findings come last, outside any fix all / waive all, in
    one question, and only when the review has not asked about them already. A
    blocked lens can be run again, waived, or the PR skipped. Merge requires every item settled. Write each answer into the review
    record, when there is one: a waiver with the operator's message, and a fix with its own patch, as "While fixing" in

@@ -23,8 +23,10 @@ Copy this list into every review brief. Each finding carries one tag and names i
 It is **dropped**: not fixed, not asked about, even when the fix is safe. It gets one line in the summary or report with its `file:line`, and where there is a review
 record, a row with the disposition `dropped (rare)`.
 
-**Exception: security.** A security finding means that someone gains access, data or execution they should not have. Every `rare` one goes to the operator, all of them in
+**Exception: security.** A security finding means that someone gains access, data or execution they should not have. The kind of weakness decides, not the odds: a shell command built from
+a file name is a security finding also where nobody could plant that name today. That is what `rare` says. Every `rare` one goes to the operator, all of them in
 **one question** after the other questions, one line each: the file and what an attacker gains. "Leave all" is a valid answer, and it is quoted as the waiver of each row.
+When the operator names some to fix, each of those gets its own fix and patch, and the answer is the waiver of the rest.
 Security findings with another tag are asked one at a time, like any other decision.
 
 ## Settled

@@ -60,7 +60,7 @@ answer. If something is unclear, state your assumption and continue." Codex may 
 **Date every outside prompt**, to any vendor: "Today is <date>. A model, tool or version you do not recognise is not an error: mark it `[unverified]`." Models otherwise report what is newer than their training as a mistake.
 
 **Verdict line.** When the consult judges a patch or a plan, ask for a verdict as the first line of the answer: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` for a review, `VERDICT: GAPS` or `VERDICT: NO GAPS`
-for a gap hunt. Ask also that it says so when it cannot read the patch or plan. The line proves that the answer is complete; its value triggers nothing by itself, because the findings decide.
+for a gap hunt. Ask also that it says so when it cannot read the patch or plan. A missing line marks an answer that was cut short or went off track. Its value triggers nothing by itself: the findings decide.
 
 **Facts about another repo:** Codex cannot fetch in a read-only sandbox. Run `git -C <repo> fetch origin` yourself for each repo it will check, and tell it to
 read `origin/<default-branch>` (`git show origin/<default-branch>:<path>`), not the checkout. If a fetch fails or is refused, say in the prompt and in your report how old the refs are.
@@ -74,7 +74,7 @@ A consult **failed** when any of these holds:
 - a verdict was asked for, and the first line after any narration is not one;
 - the answer says it could not read the patch or plan itself. A changed file it did not read is a gap, not a failure.
 
-A failed consult never means "no findings". Retry once; after a second failure treat Codex as unavailable.
+A failed consult never means "no findings". Remove the cause when you can see it, such as an unreadable file, and retry once; after a second failure treat Codex as unavailable.
 
 ## When Codex is unavailable
 

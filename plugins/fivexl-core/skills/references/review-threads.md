@@ -27,11 +27,12 @@ gh pr view <number> --repo <owner>/<repo> --json comments,reviews
 Go through every finding, in the threads and in the conversation comments and summaries:
 
 1. **Resolved thread:** skip it.
-2. **Outdated but unresolved thread:** still live until the code at the pull request's head shows it fixed. `isOutdated` only says that the lines moved.
+2. **Outdated but unresolved thread:** not fixed until the code at the pull request's head shows it; until then points 4 and 5 apply. `isOutdated` only says that the lines moved.
 3. **Fixed already:** the code at the head shows it. Name the commit that answers it.
 4. **Churn:** a finding unrelated to anything the pull request changes or affects, or one that repeats a finding already fixed or waived. Name it in the report; do not chase it.
    A first-time finding on a file the pull request changes is **live**, also when the last push did not touch that file. So is one about a file that the pull request breaks without changing it.
-5. **Everything else is live.** Give each untagged review bot finding a tag from [finding-likelihood.md](finding-likelihood.md). A `rare` one is named in the report with its `file:line`, neither fixed nor asked about,
+5. **Everything else is live, unless it is `rare`.** Give each untagged review bot finding a tag from [finding-likelihood.md](finding-likelihood.md). When its trigger is a claim you cannot check here, tag it as if the claim were true and say in the question that it is unconfirmed.
+   A `rare` one is named in the report with its `file:line`, neither fixed nor asked about,
    except a `rare` security finding, which goes to the operator as that file says. A person's comment gets no tag: it is always live.
 
 **Done when** every page of both sources is read, and every finding is skipped, answered, churn, dropped as rare, or on the list of live findings.

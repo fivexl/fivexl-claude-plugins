@@ -51,7 +51,8 @@ Give every lens the same **behavior contract**:
 
 Every brief, the cross-read's included, also carries:
 
-- **The four likelihood tags**, copied from [finding-likelihood.md](../references/finding-likelihood.md), "The tags". Each finding gets one tag, judged for this repository, and names its trigger.
+- **The four likelihood tags**, copied from [finding-likelihood.md](../references/finding-likelihood.md), "The tags". Each finding gets one tag, judged for this repository, names its trigger,
+  and says whether it is a security finding as "What happens to a `rare` finding" there defines it (copy that definition too).
 - **The path of the changed-file list.** The reviewer ends with the listed files whose changes it did not read, or `all files read`.
 
 Lenses are **read-only**: use a read-only subagent type where available so reviews do not race on writes, and
@@ -147,7 +148,7 @@ A check you run or hand to the user never prints a live secret. Rewrite a comman
 
 Run this step only when a fix from step 4 changed what the code does, and no earlier review of this change in this session had its re-read. Otherwise go to step 6.
 
-Send **one** consult, Codex or its stand-in as in step 1, over those fixes only. The brief names their `<stem>.fix-<id>.patch` files by absolute path, what each is meant to do, and the files they touch as the changed-file list. The lenses do not run again.
+Send **one** consult, Codex or its stand-in as in step 1, over those fixes only. The brief names their `<stem>.fix-<id>.patch` files by absolute path, what each is meant to do, and the files they touch, listed in the brief itself. The lenses do not run again.
 
 Record it as the lens `re-read`. Its findings go through steps 2 to 4 with **new ids, rows and patches**, so the review gate of `wrap-up` can still rebuild the tree. Their fixes are checked by the tests and by you
 only: there is no second re-read, and the closeout says so.
@@ -157,7 +158,7 @@ only: there is no second re-read, and the closeout says so.
 ## 6. Closeout
 
 Finish the record: every lens outcome, every disposition, the waiver quotes, the tree after the fixes and the status. Then give a short summary: what was fixed (or proposed, in report-only
-mode), what was dropped as rare (one line each, `file:line`), what remains user-owned, which fixes no outside reviewer saw because they came after the re-read, and whether tests ran (command and result).
+mode), what was dropped as rare (one line each, `file:line`), what was left as it is (waived, or not a defect with the reason), what remains user-owned, which fixes no outside reviewer saw because they came after the re-read, and whether tests ran (command and result).
 
 The last line of the output is `Review record: <absolute path>`, with every path on that line when there are two.
 
