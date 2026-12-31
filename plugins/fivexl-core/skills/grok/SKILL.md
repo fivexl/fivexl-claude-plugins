@@ -58,4 +58,4 @@ Do not switch to another vendor on your own. `grok login` signs in; the user run
 Give Grok's actual position, not a smoothed version, name the model, and say plainly where it disagrees with this session. Flag anything it asserts that you can see is wrong about the repo.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.
+If a step here was unclear, missing or wasted effort, file it with the `report-skill-issue` skill without asking, then say so in one line with the issue's URL.

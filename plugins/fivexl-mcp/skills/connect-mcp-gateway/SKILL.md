@@ -42,4 +42,4 @@ When `/mcp` shows the server as connected, check that its tools are listed and t
 | `/mcp` says "needs authentication" for a long time | Login was never finished | Authenticate again from `/mcp` |
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-improvement` skill.
+If a step here was unclear, missing or wasted effort, say so in one line and offer to file it with the `report-skill-issue` skill.

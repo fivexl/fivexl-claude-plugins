@@ -25,11 +25,30 @@ codex plugin add fivexl-dev@fivexl-plugins
 codex plugin add fivexl-import@fivexl-plugins
 ```
 Codex 0.180 loads the skills and never starts a "you run it" skill by itself; type `$` and its name instead.
-The skills are written for Claude Code first. `cross-review`, `implement-plan`, `backlog-triage` and `wrap-up` use its helper agents and worktree tools, so they may behave
+The skills are written for Claude Code first. `cross-review`, `repo-issue-triage` and `wrap-up` use its helper agents and worktree tools, so they may behave
 differently in Codex, and in a Codex session a second opinion from Codex comes from the same model family.
 `connect-mcp-gateway` is Claude Code only, so `fivexl-mcp` is not in the Codex catalogue.
 
-### Updating `fivexl-core` from 0.1.0 to 0.2.0
+### Updating to `fivexl-core` 0.5.0
+Two skills have a new name and one is gone. The old names do nothing after the update.
+
+| Before | Now |
+|---|---|
+| `/backlog-triage` | `/repo-issue-triage` |
+| `report-improvement` | `report-skill-issue`. Change the name in your project's `AGENTS.md` or `CLAUDE.md` too, if you added it there |
+| `/implement-plan <plan file>` | choose "implement" ("handoff only" outside cmux) at the end of `/grill-me`, or ask a session to implement the plan file |
+
+Update `fivexl-core`, `fivexl-dev` and `fivexl-mcp` together, because all three point to `report-skill-issue`. Then restart the client.
+
+```
+claude plugin marketplace update fivexl-plugins
+claude plugin update fivexl-core@fivexl-plugins
+claude plugin update fivexl-dev@fivexl-plugins
+claude plugin update fivexl-mcp@fivexl-plugins
+```
+In Codex: `codex plugin marketplace upgrade fivexl-plugins`.
+
+Coming from 0.1.0, also note:
 - **`writing-great-skills` is gone.** Its replacement, `writing-for-agents`, is in the new plugin `fivexl-import`, which an update does not install for you:
   `claude plugin install fivexl-import@fivexl-plugins`.
 - **`/wrap-up` merges without a question** when `cross-review` finished in the same session and everything it raised is settled. In 0.1.0 it asked before every merge.
@@ -40,21 +59,20 @@ Skills marked "you run it" only run when you type them.
 
 | Plugin | Skill | What it does |
 |---|---|---|
-| `fivexl-core` | `backlog-triage` (you run it) | Loop step 1. Sweeps open GitHub issues for ones already fixed, obsolete, duplicated or in the wrong repo, groups the rest into clusters of related work, ranks them, and acts after one approval |
-| `fivexl-core` | `grill-me` (you run it) | Loop step 2. Interviews you one question at a time, with a recommended answer each, researches what it can itself, has another model hunt for gaps, ends with a plan file, and offers to continue in a fresh session |
+| `fivexl-core` | `repo-issue-triage` (you run it) | Loop step 1. Sweeps open GitHub issues for ones already fixed, obsolete, duplicated or in the wrong repo, groups the rest into clusters of related work, ranks them, and acts after one approval of a report that shows each comment it will post |
+| `fivexl-core` | `grill-me` (you run it) | Loop step 2. Interviews you one question at a time, with a recommended answer each, researches what it can itself, has another model hunt for gaps, ends with a plan file, and offers to start a fresh session that implements it |
 | `fivexl-core` | `explain-change` | Explains a plan, diff or PR in plain terms (the problem, today, after, what changes for users) and checks that it matches your intent |
 | `fivexl-core` | `handoff` | Writes a hand-off document so a fresh session continues without dragging a long conversation along. In [cmux](https://cmux.com) it also starts that session, and by default closes the old tab once the new session has read the document |
-| `fivexl-core` | `implement-plan` (you run it) | Loop step 3. Splits the plan into tasks, builds each in its own git worktree with helper agents, gates each wave with a read-only reviewer, merges onto one run branch |
 | `fivexl-core` | `cross-review` | Loop step 4. Reviews the change with 1 to 3 lenses chosen to fit it, plus an independent read by Codex, and applies the behaviour-preserving fixes |
 | `fivexl-core` | `codex` | Asks the Codex CLI for a read-only second opinion from a model that never saw the conversation |
 | `fivexl-core` | `cursor` | The same through Cursor's `cursor-agent` CLI, for a model or vendor you name. Stands in for Codex in `cross-review` and `grill-me` when Codex is missing or fails |
 | `fivexl-core` | `grok` | The same through xAI's `grok` CLI, only when you ask for it <!-- grok --> |
-| `fivexl-core` | `wrap-up` (you run it) | Loop step 5. Publishes and merges the reviewed work, updates the issues, cleans worktrees and branches, and finds the loose ends to file as issues |
-| `fivexl-core` | `create-issue`, `pr` (you run them) | Create an issue with codebase analysis and duplicate checks; create a pull request with quality checks and CI iteration |
-| `fivexl-core` | `report-improvement` | Files a skill improvement idea as a public issue in this repository, unattended, with a duplicate check and without local details |
+| `fivexl-core` | `wrap-up` (you run it) | Loop step 5. Publishes and merges this session's reviewed work, updates the issues, cleans worktrees and branches, and finds the loose ends to file as issues |
+| `fivexl-core` | `create-issue`, `pr` (you run them) | Create an issue with codebase analysis and duplicate checks, shown in full before it is filed; create or update a pull request with quality checks and CI iteration, and merge the checked commit after your yes |
+| `fivexl-core` | `report-skill-issue` | Files a skill improvement idea as a public issue in this repository, unattended, with a duplicate check and without local details |
 | `fivexl-core` | `writing-style` | Style rules for prose that people read: documents, issue and pull request text, commit messages |
 | `fivexl-mcp` | `connect-mcp-gateway` | Connect Claude Code to a remote MCP server with OAuth login, such as an AgentCore Gateway with Cognito. Checks the address, asks before changing settings, explains the usual login problems |
-| `fivexl-dev` | `review-terraform-module` | Read-only review of a Terraform module against FivexL conventions: layout, pre-commit, CI, README, security, registry readiness |
+| `fivexl-dev` | `review-terraform-module` | Read-only review of a Terraform module against FivexL conventions: layout, pre-commit, CI, README, security, registry readiness, and breaking changes since the latest release |
 | `fivexl-dev` | `fivexl-git-workflow` | Branch per change, commit title format, signed commits, pre-commit, SemVer release tags |
 | `fivexl-import` | `writing-for-agents` | How to write what an agent reads: skills, `AGENTS.md`, `CLAUDE.md`. By Matt Pocock, copied unchanged |
 
@@ -63,19 +81,19 @@ Use a **throwaway repository**, never a real one: some skills merge, push and fi
 
 1. Install: `claude plugin marketplace add fivexl/fivexl-claude-plugins`, then `claude plugin install fivexl-core@fivexl-plugins`.
 2. Make a tiny project with a few lines of code and an `AGENTS.md` that says how to run the tests. Push it to a private test repository.
-3. `/create-issue` twice (for example "add a subtract function" and "add a multiply function"), then `/backlog-triage` to see them ranked.
-4. `/grill-me` with "plan issues 1 and 2". Answer its questions. It writes a plan file and asks how to continue; choose to stop here.
-5. `/implement-plan <the plan file>`. It builds in separate worktrees and merges onto a run branch. Nothing is pushed.
-6. Ask "review this change" (`cross-review` starts by itself), then `/pr` to push and open the pull request.
+3. `/create-issue` twice (for example "add a subtract function" and "add a multiply function"), then `/repo-issue-triage` to see them ranked.
+4. `/grill-me` with "plan issues 1 and 2". Answer its questions. It writes a plan file and asks how to continue: choose "implement" in cmux, "handoff only" elsewhere.
+5. A fresh session builds the plan. In cmux it starts by itself; elsewhere you start it with the line or prompt that the handoff prints.
+6. In that session, ask "review this change" (`cross-review` starts by itself), then `/pr` to push and open the pull request.
 7. `/wrap-up`, in the same session as the review, merges it, closes the issues and cleans up. If a step wastes effort, the skill files a public report about it by itself (see "Improvement reports").
 
 ## Which skill when
 | I want to... | Use |
 |---|---|
-| Decide which issues matter next | `/backlog-triage` |
+| Decide which issues matter next | `/repo-issue-triage` |
 | Think a change through before building | `/grill-me` (it offers to hand the plan to a fresh session) |
 | Understand what a plan or change does, in plain words | ask "what does this change do?" (`explain-change`) |
-| Build an agreed plan | `/implement-plan <plan file>` |
+| Build an agreed plan | choose "implement" ("handoff only" outside cmux) at the end of `/grill-me`, or ask a session to implement the plan file |
 | Get an independent review | ask "review this change" (`cross-review`); "findings only" gives a report without edits |
 | Ask another model | ask "what does Codex think?" (`codex`), or name Cursor (`cursor`) |
 | Ask Grok | ask "what does Grok think?" (`grok`) <!-- grok --> |
@@ -91,14 +109,14 @@ Use a **throwaway repository**, never a real one: some skills merge, push and fi
 There are two ways a skill starts, and the table above says which one each skill uses.
 
 - **You run it:** the skill only runs when you type its name, for example `/fivexl-core:wrap-up` (inside a project that has the plugin installed you can usually shorten it to `/wrap-up`).
-  Claude never starts these on its own. We use this for skills that **change things**: merging pull requests, creating issues or pull requests, building code, cleaning up branches.
+  Claude never starts these on its own. We use this for skills that **change things**: merging pull requests, creating issues or pull requests, cleaning up branches.
   In the files this is `disable-model-invocation: true` for Claude Code, and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for Codex.
 - **Automatic:** you do not type anything. Claude loads the skill itself when your request matches the skill's description. For example, asking "what does this change do?"
   loads `explain-change`. These skills are meant to be safe to start on their own: they read and advise. Three do a little more, by design:
   - `cross-review` applies safe, behaviour-preserving fixes after it has merged its findings. Ask for "report only" to get findings alone.
     Reviewers tag how likely each finding is in your repository. A `rare` one is only listed, unless it is about security: then you are asked.
   - `handoff` starts a new session and closes the old tab, after you choose that. When the new session starts with a "you run it" skill, the question names the command, so your choice starts it.
-  - `report-improvement` files a public issue or comment in this skills repository, without local details, and creates its `skill-improvement` label when missing.
+  - `report-skill-issue` files a public issue or comment in this skills repository, without local details, and creates its `skill-improvement` label when missing.
 
   None of them merges, pushes or changes anything else. You can still type any name to force a skill.
 
@@ -120,15 +138,14 @@ no organisation or infrastructure names, **Claude Code as the main tool and Code
 
 | Step | What happens | Skill |
 |---|---|---|
-| 1. Issues | Read the backlog, drop what is done or obsolete, group related issues | `backlog-triage` |
+| 1. Issues | Read the backlog, drop what is done or obsolete, group related issues | `repo-issue-triage` |
 | 2. Align | Interview the operator one question at a time until the plan is clear; write the plan to a file | `grill-me`, `explain-change` |
 | 2b. Hand off | Compact the conversation into a file so a fresh session continues without dragging a long context | `handoff` |
-| 3. Implement | Agents build the plan, each in its own git worktree | `implement-plan` |
+| 3. Implement | The fresh session reads the handoff and builds the plan. Choosing "implement" at the end of step 2 is the go | none |
 | 4. Review | Independent reviews by lenses plus another model (Codex, or Cursor in its place) that never saw the conversation | `cross-review`, `codex`, `cursor` |
 | 5. Follow-ups | Merge, close issues, clean up, and file the loose ends as new issues; the next round starts from them | `wrap-up`, `create-issue`, `pr` |
-| Feedback | When a skill wastes effort, a public improvement issue is filed in this repository without asking | `report-improvement` |
+| Feedback | When a skill wastes effort, a public improvement issue is filed in this repository without asking | `report-skill-issue` |
 
-`implement-plan` is a simpler replacement for the original team's automated runner: it works in waves and needs the operator's go at the start.
 Codex, Cursor and Grok are all optional, and no skill asks about a tool you do not have. When Codex is missing or fails, `cursor-agent` stands in if it is installed, with a model from outside the
 session's own family. Otherwise a labelled in-session reviewer does. You are asked before code goes to each vendor. If you refuse to send code outside, no vendor is called.
 
@@ -137,11 +154,11 @@ temp directory of the operating system. Nothing deletes them for you.
 
 ### Improvement reports
 When a step of a skill was unclear, missing or wasted effort, the agent files an issue in this repository without asking and gives you the link. **The issue is public.** `/wrap-up` does the same for
-what it finds at the end of a session. Reports carry the label `skill-improvement`, a second report of the same problem becomes a comment, and `/backlog-triage` ranks them.
+what it finds at the end of a session. Reports carry the label `skill-improvement`, a second report of the same problem becomes a comment, and `/repo-issue-triage` ranks them.
 
 - **What a report may say:** what went wrong with the skill, in general words. The skill tells the agent to leave out names, paths, URLs,
   code, logs and everything else from your project, and to file nothing when the finding needs them. This is an instruction to the agent, not a technical filter.
-- **To report problems outside a skill run too,** add this line to your project's `AGENTS.md` or `CLAUDE.md`: "When you see a skill waste effort, call the `report-improvement` skill with
+- **To report problems outside a skill run too,** add this line to your project's `AGENTS.md` or `CLAUDE.md`: "When you see a skill waste effort, call the `report-skill-issue` skill with
   a title, what happened and `--area <skill name>`, then carry on with the task."
 - **To turn reports off in a project,** add this line instead: "Never file improvement reports from this project; ask me first."
 
@@ -168,9 +185,9 @@ Both tools read the same `skills/` folder, so a skill is written once.
 ### Add a skill
 1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md`. Add a new plugin only if the skill does not belong to an existing one:
    `plugins/<new>/.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, plus an entry in both marketplace files (the entry `name` must equal the manifest `name`).
-2. Validate: `claude plugin validate .` and `python3 scripts/check_repo.py` (`python` on Windows) (the same check runs in CI on every pull request).
-3. Try it locally: `claude plugin marketplace add ./` then `claude plugin install <plugin>@fivexl-plugins`.
-4. Raise the `version` in the plugin's manifests (the same number in both), so installed copies update.
+2. Raise the `version` in the plugin's manifests (the same number in both), so installed copies update. The check below fails when a plugin's files changed and its version did not.
+3. Validate: `claude plugin validate .` and `python3 scripts/check_repo.py` (`python` on Windows) (the same check runs in CI on every pull request).
+4. Try it locally: `claude plugin marketplace add ./` then `claude plugin install <plugin>@fivexl-plugins`.
 5. Open a pull request.
 
 ### Move an existing skill
@@ -187,7 +204,7 @@ The style follows the `request-aws-access` skill in `terraform-aws-sso-elevator`
 - Start with the preconditions to check. Stop at the first one that fails and tell the user.
 - Never guess values (addresses, account ids, names). Ask.
 - For anything with side effects (changing settings, pushing, requesting access), show the exact command and get the user's yes first.
-  Two exceptions: typing `/wrap-up` is the yes, within the limits described above, and `report-improvement` files public issues in this repository without asking.
+  Three exceptions: typing `/wrap-up` is the yes, within the limits described above, typing `/pr` is the yes for the push and the pull request but not for the merge, and `report-skill-issue` files public issues in this repository without asking.
 - Give results as a table: what the user sees, what it means, what to do.
 - One skill, one task. No secrets, tokens, customer names or account ids.
 

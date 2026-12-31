@@ -1,7 +1,7 @@
 {
   "name": "fivexl-core",
-  "description": "FivexL's shared plan, build and review loop for AI coding agents, generic for any project: backlog triage, grill-me, handoff, implement, cross-review, wrap-up, writing style, second opinions from other models, and feedback skills",
-  "version": "0.4.0",
+  "description": "FivexL's shared plan, build and review loop for AI coding agents, generic for any project: issue triage, plan interview, handoff to a fresh session, cross-review, wrap-up, writing style, second opinions from other models, and feedback skills",
+  "version": "0.5.0",
   "author": {
     "name": "FivexL"
   }

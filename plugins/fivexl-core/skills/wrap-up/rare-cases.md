@@ -23,32 +23,6 @@ gh run rerun <run-id> --repo <owner>/<repo> --failed
 `<run-id>` is in the check's `detailsUrl` (`/actions/runs/<id>`). If no job is in a failed state, use
 `gh run rerun <run-id>` without `--failed`. Every other red check is a verdict, including an external check with no readable log.
 
-## No checks reported
-
-Checks can come from outside GitHub Actions, with no workflow file and no Actions run, and they can appear a
-minute after the push. So "no checks" is a claim you prove. Read all three:
-
-```bash
-gh pr view <number> --repo <owner>/<repo> --json statusCheckRollup
-gh run list --repo <owner>/<repo> --commit <head-sha> --json databaseId,status,conclusion
-gh pr list --repo <owner>/<repo> --state merged --limit 5 --json number,statusCheckRollup
-```
-
-Repeat the first two every 30 seconds until something appears, for at least five minutes after the last push.
-
-- Something appears: wait for it and gate on it.
-- Nothing appears, but recent merged PRs had checks, or the PR head has a file in `.github/workflows/` that runs on pull requests or on a push to this branch: CI is
-  missing here, not absent. Report and stop that PR.
-- Nothing appears, and recent merged PRs had none either (or there are none): the repo has **no CI**. Any
-  failed lookup means you do not know: report and stop.
-
-**No CI: the repo's own tests are the gate.** Run what its `AGENTS.md`, `CLAUDE.md`, `README.md` or build files name as tests,
-on exactly the PR head: in the PR's worktree when its `HEAD` is `<head-sha>` and `git status --porcelain` is
-empty, otherwise in a fresh scratch clone (`git clone --shared --no-checkout . <new path>`, then
-`git -C <new path> checkout --detach <head-sha>`). Pass: the CI gate passes; say "no CI, local
-tests passed" in the report. Fail: report and stop. No tests, or they cannot run here: ask "No CI and no tests
-ran. Merge / skip?".
-
 ## Repos with 300 or more PRs
 
 A truncated list proves nothing about what is missing from it. Two lookups close the gap:
@@ -83,9 +57,10 @@ After step 2's commit and before the review gate, when `git rev-list --count HEA
 6. A `range-diff` line that is not `=` is a changed patch. Tell the operator; it counts as changed since the
    review, whatever the review gate says.
 
-A branch that is **already pushed** is not rebased here. When GitHub refuses the merge because it is behind or
-conflicts (`mergeStateStatus` `BEHIND` or `DIRTY`), report it and ask: "rebase it and push with a lease / skip".
-On a yes, use the steps above, then push as in step 6 of "Stacked PRs"; the new head goes through step 3 again.
+**Already pushed.** Such a branch is not rebased without a question. When it conflicts (`mergeStateStatus` `DIRTY`), or GitHub refuses the
+merge because it is `BEHIND`, report it and ask: "rebase it and push with a lease / skip".
+On a yes, work only in a worktree of **this** PR that is clean and whose `HEAD` is the pinned `<head-sha>`; without one, make it with `git worktree add --detach <new path> <head-sha>`. If neither is possible, report and stop that PR.
+There use the steps above, run the [review gate](review-gate.md) on `HEAD`, and push as in step 6 of "Stacked PRs" with `<head-sha>` as the lease value. The new head goes through step 3 again.
 
 ## Stacked PRs
 

@@ -40,14 +40,16 @@ Note the specific files and code sections found. This analysis shapes every late
 
 ## 2. Search for existing issues
 
+Put keywords, titles and labels in **single quotes** in every command here: a `$(...)` or a backtick inside double quotes would run. Write an embedded single quote as `'\''`.
+
 Search open and closed issues related to the request. `gh search issues` has no `--state all`, so search
 open and closed separately, or use `gh issue list`, which does support it:
 
 ```bash
-gh issue list --repo <owner/repo> --state all --search "<keywords>" --limit 20
+gh issue list --repo <owner/repo> --state all --search '<keywords>' --limit 20
 ```
 ```bash
-gh search issues "<keywords>" --repo <owner/repo> --state closed --limit 20
+gh search issues '<keywords>' --repo <owner/repo> --state closed --limit 20
 ```
 
 If the work may belong in more than one repo, search each of them. Review the matches for:
@@ -83,17 +85,23 @@ missing sections.
 Choose the repo where the relevant code lives, propose it and ask the user to confirm. If the issue spans
 repos, ask which is primary.
 
+**Done when** the user has confirmed the repo.
+
 ## 5. Determine the issue type
 
 Classify as `Bug` (unexpected behavior), `Feature` (new capability) or `Task` (a specific piece of work).
 Propose it and ask for confirmation. The type is not a label. Use it as a project field or issue type only
 if the repo has one; otherwise mention it in the title or description wording.
 
+**Done when** the user has confirmed the type.
+
 ## 6. Select labels
 
 List the repo's labels: `gh label list --repo <owner/repo>`. Propose 1-3 that fit the code you analysed
 and ask the user to confirm or adjust. Use only labels that exist; if the repo has none, skip.
 **[UPDATE]** Show the current labels and ask whether to change them.
+
+**Done when** the labels are confirmed, or the repo has none.
 
 ## 7. Compose the issue
 
@@ -124,30 +132,34 @@ and ask the user to confirm or adjust. Use only labels that exist; if the repo h
   <Error messages, logs, references.>
   ```
 
-- **Do not** include solution suggestions, implementation approaches or technical recommendations. Document
-  the problem or request clearly and completely.
+- The body documents the problem or request, clearly and completely, and holds no solution. A fix that is
+  **already known** (the user named it, or the code shows it) goes into a separate comment that starts
+  "Suggestion only, not a decision". Without one, write no comment.
 
-**Done when** the body has every section filled or removed with a reason.
+**Done when** the body has every section filled or removed with a reason, and a known fix has its comment text.
 
-## 8. Create or update the issue
+## 8. Show it, then create or update the issue
 
-Write the body with the file-writing tool to `/tmp/fivexl-issue-<uuid>.md`, then:
-
-Put the title in **single quotes**: a `$(...)` or a backtick inside double quotes would run. Write an embedded single quote as `'\''`.
+Write the body with the file-writing tool to `/tmp/fivexl-issue-<uuid>.md`, and a suggestion comment to
+`/tmp/fivexl-issue-<uuid>-comment.md`. Show the repo, the title, the labels, the full body and the full comment, ask
+**"File this?"**, and end the turn. A change the user asks for is applied and shown again. Only after a yes:
 
 - **[CREATE]**
   ```bash
-  gh issue create --repo <owner/repo> --title '<Issue title>' --label "<label1>" --label "<label2>" --body-file /tmp/fivexl-issue-<uuid>.md
+  gh issue create --repo <owner/repo> --title '<Issue title>' --label '<label1>' --label '<label2>' --body-file /tmp/fivexl-issue-<uuid>.md
   ```
 - **[UPDATE]**
   ```bash
   gh issue edit <issue-number> --repo <owner/repo> --title '<Updated title if changed>' --body-file /tmp/fivexl-issue-<uuid>.md
   ```
-  Labels: `gh issue edit <issue-number> --repo <owner/repo> --add-label "<label>"` or `--remove-label "<label>"`.
+  Labels: `gh issue edit <issue-number> --repo <owner/repo> --add-label '<label>'` or `--remove-label '<label>'`.
 
-Capture the issue URL from the output.
+Capture the issue URL from the output, then post the suggestion comment, if there is one:
+```bash
+gh issue comment <issue-number> --repo <owner/repo> --body-file /tmp/fivexl-issue-<uuid>-comment.md
+```
 
-**Done when** the issue URL is recorded.
+**Done when** the user said yes to the text that was posted, and the issue URL is recorded.
 
 ## 9. Project board (optional)
 
@@ -172,14 +184,14 @@ one); otherwise skip this step and say you skipped it.
 Show the final issue URL and summarise: **[CREATE]** title, repo, labels, type, board status;
 **[UPDATE]** what changed (title, labels, sections, type, board status).
 
+**Done when** the user has the URL and the summary.
+
 Notes:
 - Scan the codebase and search existing issues before asking any question.
 - Check for duplicates before creating.
-- Focus on documenting the problem, not designing the solution. Analysis informs your questions and does
-  not prescribe a solution in the issue.
 - Labels categorise by area; the type (Bug/Feature/Task) is separate from labels.
 - Link related issues in the body for traceability.
 - Bodies go through `--body-file`, never shell interpolation.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.
+If a step here was unclear, missing or wasted effort, file it with the `report-skill-issue` skill without asking, then say so in one line with the issue's URL.

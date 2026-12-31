@@ -167,4 +167,4 @@ mode), what was dropped as rare (one line each, `file:line`), what was left as i
 The last line of the output is `Review record: <absolute path>`, with every path on that line when there are two.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.
+If a step here was unclear, missing or wasted effort, file it with the `report-skill-issue` skill without asking, then say so in one line with the issue's URL.

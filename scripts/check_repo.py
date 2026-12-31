@@ -1,16 +1,21 @@
-"""Checks of the plugin store that need nothing but Python. Run from the repository root:  python scripts/check_repo.py
+"""Checks of the plugin store that need only Python and git. Run from the repository root:  python scripts/check_repo.py [--base <revision>]
 
 Errors (exit code 1): invalid JSON, a skill header that is not valid YAML, a skill without a name or description, a name that differs from its folder,
 a "you run it" skill that Codex may start by itself, the Claude Code and Codex manifests disagreeing on the version, a marketplace entry that points
-nowhere, a skill missing from the README table, a FivexL skill without the friction line, an imported skill without a SOURCE.md, or text that must not
-appear in this repository.
-Warnings (exit code 0): very long skills, instructions for running skills inside Cursor, and `/name` references to skills that do not exist.
+nowhere, a skill missing from the README table, a FivexL skill without the friction line, an imported skill without a SOURCE.md, text that must not
+appear in this repository, a relative link to a missing file, a mention of a skill that does not exist, or a plugin whose files changed since the merge
+base with --base (default: origin/main) while its version did not increase.
+Warnings (exit code 0): very long skills, instructions for running skills inside Cursor, and a version check that could not run because there is no origin/main.
 """
 
+import argparse
 import json
 import pathlib
+import posixpath
 import re
+import subprocess
 import sys
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 errors, warnings = [], []
@@ -24,14 +29,24 @@ CODEX_EXEMPT = {"fivexl-mcp"}
 FORBIDDEN_EXEMPT = {"scripts/check_repo.py"}
 LONG_SKILL_LINES = 450
 # Skills that change things and must only run when a person types them (disable-model-invocation: true). All others are automatic.
-USER_RUN = {"backlog-triage", "create-issue", "grill-me", "implement-plan", "pr", "wrap-up"}
+USER_RUN = {"repo-issue-triage", "create-issue", "grill-me", "pr", "wrap-up"}
 # Holds skills by other authors, copied unchanged: they follow their author's conventions, not this store's.
 IMPORT_PLUGIN = "fivexl-import"
 # Vendored files inside our own plugins.
 VENDORED = {"plugins/fivexl-core/skills/writing-style/references/RULES.md"}
 # Cursor may be consulted (`cursor-agent`), but no skill may assume that it runs inside Cursor.
 RUNS_IN_CURSOR = re.compile(r"\.cursor(?:rules\b|-plugin\b|/)|required_permissions|\bCursor(?:'s)? (?:sandbox|rules?|plugins?|hooks?|IDE|editor)\b")
-KNOWN_COMMANDS = {"tmp", "goal", "mcp", "plugin", "help", "clear", "loop", "model", "compact", "init", "review"}
+KNOWN_COMMANDS = {"tmp", "agents", "clear", "code-review", "compact", "config", "context", "cost", "doctor", "exit", "goal", "help", "hooks", "init", "login", "logout",
+                  "loop", "mcp", "memory", "model", "permissions", "plugin", "resume", "review", "security-review", "skills", "status"}
+# Skills of other stores that our documents name on purpose.
+OUTSIDE_SKILLS = {"request-aws-access", "style-review"}
+# NOTICE.md and the README's upgrade note name skills that were removed or renamed.
+MENTIONS_EXEMPT = {"NOTICE.md"}
+UPGRADE_NOTE = re.compile(r"^### Updating\b.*?(?=^#{1,3} |\Z)", re.M | re.S)
+NAME = r"([a-z][a-z0-9-]+)"
+MENTIONS = [rf"`{NAME}`\*{{0,2}} skills?\b", rf"\bskills? \*{{0,2}}`{NAME}`", rf"`/{NAME}[ `]", rf"`\${NAME} "]
+QUALIFIED_MENTION = re.compile(rf"\b(fivexl-[a-z]+):{NAME}")
+LINK = re.compile(r"\]\(\s*(?:<([^>\n]*)>|([^)\s]+))[^)\n]*\)|^ {0,3}\[[^\]\n]+\]:\s*(?:<([^>\n]*)>|(\S+))", re.M)
 
 
 def load_json(path):
@@ -133,6 +148,113 @@ def codex_starts_it(skill_dir):
     return not (isinstance(policy, dict) and policy.get("allow_implicit_invocation") is False)
 
 
+def git(*args):
+    """Run git in the repository and return its output, or None when it fails."""
+    try:
+        done = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, encoding="utf-8")
+    except OSError:
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def version_numbers(version):
+    """Return 1.10.0 as (1, 10, 0), so that it sorts above 1.9.0, or None when it is not three plain numbers."""
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version if isinstance(version, str) else "")
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def find_merge_base(base):
+    """Return the commit this change is compared with, or None after reporting why there is none."""
+    merge_base = (git("merge-base", "origin/main" if base is None else base, "HEAD") or "").strip()
+    if not merge_base:
+        if base is None:
+            warnings.append("version check NOT RUN: no merge base with origin/main (fetch it, or pass --base <revision>)")
+        else:
+            errors.append(f"version check: no merge base between HEAD and --base '{base}' (is the full history fetched?)")
+        return None
+    return merge_base
+
+
+def removed_skills(merge_base, skill_names):
+    """Names that were skills at the merge base and are none now."""
+    before = git("ls-tree", "-r", "--name-only", merge_base, "--", "plugins") or ""
+    return set(re.findall(r"^plugins/[^/]+/skills/([^/]+)/SKILL\.md$", before, re.M)) - set(skill_names)
+
+
+def check_versions(merge_base, plugins):
+    """Compare the working tree with the merge base: a plugin with changed files needs a higher version in each manifest."""
+    # Without --no-renames a file moved to another plugin counts only for its new place.
+    tracked = git("diff", "--name-only", "--no-renames", "-z", merge_base, "--", "plugins")
+    untracked = git("ls-files", "--others", "--exclude-standard", "-z", "--", "plugins")
+    if tracked is None or untracked is None:
+        errors.append("version check: git could not list the changed files")
+        return
+    changed = {path.split("/")[1] for path in (tracked + untracked).split("\0") if path.count("/") > 1}
+    for plugin in plugins:
+        if plugin.name not in changed:
+            continue
+        for manifest in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+            rel = f"plugins/{plugin.name}/{manifest}"
+            before = git("show", f"{merge_base}:{rel}")
+            if before is None or not (ROOT / rel).is_file():
+                continue  # a new plugin or manifest has nothing to increase; a missing one is reported elsewhere
+            try:
+                old = json.loads(before).get("version")
+                new = json.loads((ROOT / rel).read_text(encoding="utf-8")).get("version")
+            except ValueError:
+                continue  # invalid JSON is reported elsewhere
+            old_numbers, new_numbers = version_numbers(old), version_numbers(new)
+            if old_numbers and new_numbers and new_numbers <= old_numbers:
+                errors.append(f"{rel}: files of {plugin.name} changed since {merge_base[:7]}, but the version did not increase ({old} to {new})")
+
+
+def repo_paths():
+    """Files git would publish, and their folders. The file system would accept ignored files and, on macOS, wrong letter case."""
+    listed = git("ls-files", "--cached", "--others", "--exclude-standard", "-z")
+    if listed is None:
+        return None
+    files = {pathlib.PurePosixPath(name) for name in listed.split("\0") if name and (ROOT / name).exists()}
+    return {str(path) for file in files for path in (file, *file.parents)}
+
+
+def check_links(path, text, paths):
+    """Report links to files that are not in the repository. Links inside code are examples."""
+    prose = re.sub(r"^ *(`{3,}|~{3,}).*?^ *\1", "", text, flags=re.M | re.S)
+    prose = re.sub(r"`[^`\n]*`", "`code`", prose)
+    for match in LINK.finditer(prose):
+        target = next((group for group in match.groups() if group), "")
+        if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:|#|//", target):
+            continue
+        file = urllib.parse.unquote(target.split("#")[0])
+        folder = "" if file.startswith("/") else path.parent.relative_to(ROOT).as_posix()
+        inside = posixpath.normpath(posixpath.join(folder, file.lstrip("/")))
+        if inside not in paths if paths is not None else not (ROOT / inside).exists():
+            errors.append(f"{path.relative_to(ROOT).as_posix()}: links to {target}, which does not exist")
+
+
+def check_mentions(path, text, skill_names, plugin_names, removed):
+    """Report names used as skills that no plugin here has."""
+    rel = path.relative_to(ROOT).as_posix()
+    known = set(skill_names) | plugin_names | KNOWN_COMMANDS | OUTSIDE_SKILLS
+    names = {name for pattern in MENTIONS for name in re.findall(pattern, text)}
+    if rel == "README.md":
+        # Cells of the skills table that hold only names, such as "`create-issue`, `pr` (you run them)".
+        rows = "\n".join(re.findall(r"^\| `fivexl-[a-z]+` \|.*", text, re.M))
+        for cell in re.findall(r"(?<=\|)[^|\n]+(?=\|)", rows):
+            if re.fullmatch(r"\s*`[a-z0-9-]+`(?:, `[a-z0-9-]+`)*(?: \([^)]*\))?\s*", cell):
+                names.update(re.findall(r"`([a-z0-9-]+)`", cell))
+    missing = {name for name in names if name not in known}
+    # Skills are mostly named plainly, and only a removed one can be told from any other word in backticks.
+    missing |= {name for name in removed if re.search(rf"`[/$]?{re.escape(name)}[ `]", text)}
+    missing |= {f"{plugin}:{name}" for plugin, name in QUALIFIED_MENTION.findall(text) if skill_names.get(name) != plugin}
+    for name in sorted(missing):
+        errors.append(f"{rel}: mentions the skill '{name}', which does not exist")
+
+
+parser = argparse.ArgumentParser(description="Checks of the plugin store")
+parser.add_argument("--base", help="revision to compare plugin versions with (default: origin/main)")
+options = parser.parse_args()
+
 marketplace = load_json(ROOT / ".claude-plugin" / "marketplace.json")
 codex_marketplace = load_json(ROOT / ".agents" / "plugins" / "marketplace.json")
 
@@ -141,7 +263,9 @@ skill_names = {}
 for plugin in plugins:
     claude = load_json(plugin / ".claude-plugin" / "plugin.json")
     codex = None if plugin.name in CODEX_EXEMPT else load_json(plugin / ".codex-plugin" / "plugin.json")
-    if claude and codex:
+    if claude is not None and version_numbers(claude.get("version")) is None:
+        errors.append(f"{plugin.name}: version '{claude.get('version')}' is not three numbers such as 1.2.0")
+    if claude is not None and codex is not None:
         if claude.get("version") != codex.get("version"):
             errors.append(f"{plugin.name}: version differs between .claude-plugin ({claude.get('version')}) and .codex-plugin ({codex.get('version')})")
         if claude.get("name") != plugin.name or codex.get("name") != plugin.name:
@@ -169,8 +293,8 @@ for plugin in plugins:
         if plugin.name == IMPORT_PLUGIN:
             if not (skill_md.parent / "SOURCE.md").is_file():
                 errors.append(f"{rel}: an imported skill needs a SOURCE.md with its repository, path, commit and licence")
-        elif folder != "report-improvement" and "report-improvement" not in tail:
-            errors.append(f"{rel}: must end with the friction line that points to report-improvement")
+        elif folder != "report-skill-issue" and "report-skill-issue" not in tail:
+            errors.append(f"{rel}: must end with the friction line that points to report-skill-issue")
         user_run = meta.get("disable-model-invocation") is True
         if folder in USER_RUN and not user_run:
             errors.append(f"{rel}: a skill that changes things must set disable-model-invocation: true")
@@ -230,14 +354,22 @@ for path in ROOT.rglob("*"):
     if not is_vendored(rel) and rel != "NOTICE.md" and RUNS_IN_CURSOR.search(text):
         warnings.append(f"{rel}: assumes it runs inside Cursor (Cursor may only be consulted; the skills run in Claude Code and Codex)")
 
-# `/name` references to skills that do not exist.
-for plugin in plugins:
-    for skill_md in (plugin / "skills").rglob("*.md"):
-        if is_vendored(skill_md.relative_to(ROOT).as_posix()):
-            continue
-        for ref in set(re.findall(r"`/([a-z][a-z0-9-]+)`", skill_md.read_text(encoding="utf-8"))):
-            if ref not in skill_names and ref not in KNOWN_COMMANDS:
-                warnings.append(f"{skill_md.relative_to(ROOT)}: refers to `/{ref}`, which is not a skill here")
+# Links and skill mentions in the documents we write ourselves.
+published = repo_paths()
+merge_base = find_merge_base(options.base)
+removed = removed_skills(merge_base, skill_names) if merge_base else set()
+documents = sorted(ROOT.glob("*.md")) + sorted((ROOT / "plugins").rglob("*.md"))
+for path in documents:
+    rel = path.relative_to(ROOT).as_posix()
+    if is_vendored(rel):
+        continue
+    text = path.read_text(encoding="utf-8")
+    check_links(path, text, published)
+    if rel not in MENTIONS_EXEMPT:
+        check_mentions(path, UPGRADE_NOTE.sub("", text) if rel == "README.md" else text, skill_names, {p.name for p in plugins}, removed)
+
+if merge_base:
+    check_versions(merge_base, plugins)
 
 for w in sorted(set(warnings)):
     print("warning:", w)

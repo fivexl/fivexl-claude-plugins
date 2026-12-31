@@ -73,6 +73,11 @@ Field-observed rules (maintainer observation of LLM output, 2022-2026):
 
 From [openSTE](https://github.com/openste/openste) guideline 1.0 (MIT).
 
+## Current State
+
+A README, runbook or design document describes how things are now. When something changes, rewrite the passage in place and delete what no longer holds;
+add no dated "Update" paragraph. Git keeps the history. Changelogs and decision records are exempt, because history is their content.
+
 ## Full rule bodies
 
 Each rule's directive, exceptions and BAD/GOOD pairs are in [`references/RULES.md`](references/RULES.md). Read
@@ -83,4 +88,4 @@ Based on *The Elements of Agent Style* (https://github.com/yzhao062/agent-style)
 update steps are in [`SOURCE.md`](SOURCE.md).
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.
+If a step here was unclear, missing or wasted effort, file it with the `report-skill-issue` skill without asking, then say so in one line with the issue's URL.
