@@ -25,7 +25,7 @@ for every command.
 3. If the work needs a worktree, enter it now, before the next step.
 4. **Save the change set** as [review-record.md](review-record.md) says ("Before the review"). Everyone below reviews that saved patch, and `wrap-up` later
    compares against it. The record lives outside the repository, so it is written in report-only mode as well.
-5. **An earlier `cross-review` of this change in this session:** read its record now, for "Settled earlier" in step 2. Leave it out of the briefs, so the reviewers stay un-framed.
+5. **An earlier `cross-review` of this change in this session:** read its record now, for "Settled earlier" and "Still open earlier" in step 2. Leave it out of the briefs, so the reviewers stay un-framed.
 
 **A change that spans two repositories** gets one record and one patch per repository. Every lens gets both patches and both absolute paths. The cross-read is one
 consult over both: its working root is one repository, and the brief names the absolute path of the other repository, of both patches and of both file lists (with Cursor, attach them all).
@@ -94,7 +94,7 @@ Consolidate into one structured summary:
 - **Proposed but blocked** (needs the user): any change that would alter logic, API contracts or observable
   outputs, and every security finding.
 - **Dropped as rare**: one line each, with `file:line`.
-- **Files nobody read**: compare the reviewers' lists of unread files. Send a file that no reviewer read back to one of them, once. Still unread, it gets an `open` row.
+- **Files nobody read**: compare the reviewers' lists of unread files. Ask a reviewer that gave none for it once; without one, count its files as unread. Send a file that no reviewer read back to one of them, once. Still unread, it gets an `open` row.
 - **Docs/test/demo gaps** with concrete file paths and suggested edits.
 
 Deduplicate overlapping advice across the lenses and the cross-read. Where the cross-read and the lenses disagree,
@@ -104,7 +104,10 @@ signal.
 **Likelihood** follows [finding-likelihood.md](../references/finding-likelihood.md): the reviewer's tag stands, and `rare` findings are dropped, except security ones.
 
 **Settled earlier.** A finding that the earlier record of this change already settled stays settled, unless the difference between that record's `Tree after the fixes` and the new reviewed tree touches it.
-Its new row repeats the old disposition and waiver quote. One that was `fixed` becomes `not a defect`, with the reason "fixed earlier" and the earlier record's path, because its patch is already in the code.
+Look again when a reviewer reports it anew: a `fixed` one stays settled only when the code now shows the problem gone, and a dropped one only when no reviewer now gives it a likelier tag or calls it security.
+Otherwise it is a new finding. A settled one's new row repeats the old disposition and waiver quote. One that was `fixed` becomes `not a defect`, with the reason "fixed earlier" and the earlier record's path, because its patch is already in the code.
+
+**Still open earlier.** Copy every `open` finding and `blocked` lens of the earlier record into the new one, unless this review answers it. They are asked about in step 4 like the rest.
 
 Give every finding an id and a row in the record, those you judge to be no defect or drop included.
 
@@ -113,7 +116,7 @@ Give every finding an id and a row in the record, those you judge to be no defec
 ## 3. Apply fixes
 
 **Report-only mode.** If the user asked for findings only ("report only", "don't apply", "don't change anything"), skip this step:
-list the safe fixes as **proposed, not applied**, change no file in the repository, leave their rows `open` (`rare` ones are still dropped), and say in the closeout that this was report-only. Never apply fixes the user ruled out.
+list the safe fixes as **proposed, not applied**, change no file in the repository, leave their rows `open` (`rare` ones are still dropped, security ones stay `open`), and say in the closeout that this was report-only. Never apply fixes the user ruled out.
 
 Otherwise implement the **safe** items yourself in the main session. Dropped findings are left alone, and security findings wait for step 4.
 
@@ -136,6 +139,7 @@ today, what each option makes happen instead, a concrete example of the differen
 
 - **Fix it:** apply it as in step 3, with its own patch.
 - **Leave it:** the finding or lens is `waived`, and the record quotes the user's message.
+- **An unread file:** the choices are to read it yourself now, or to leave it unread, which waives the row. After reading it, close the row as `not a defect` with the reason "read in this session", and give each problem you found its own row.
 - No answer: it stays `open` or `blocked`.
 
 After these, put all `rare` security findings into **one question**, as [finding-likelihood.md](../references/finding-likelihood.md) says.
@@ -146,11 +150,11 @@ A check you run or hand to the user never prints a live secret. Rewrite a comman
 
 ## 5. Re-read the fixes, once
 
-Run this step only when a fix from step 4 changed what the code does, and no earlier review of this change in this session had its re-read. Otherwise go to step 6.
+Run this step only when a fix from step 4 changed what the code does, and no earlier review of this change in this session has a re-read with the outcome `done`. Otherwise go to step 6.
 
 Send **one** consult, Codex or its stand-in as in step 1, over those fixes only. The brief names their `<stem>.fix-<id>.patch` files by absolute path, what each is meant to do, and the files they touch, listed in the brief itself. The lenses do not run again.
 
-Record it as the lens `re-read`. Its findings go through steps 2 to 4 with **new ids, rows and patches**, so the review gate of `wrap-up` can still rebuild the tree. Their fixes are checked by the tests and by you
+Record it as the lens `re-read of fixes <ids>`. Its findings go through steps 2 to 4 with **new ids, rows and patches**, so the review gate of `wrap-up` can still rebuild the tree. Their fixes are checked by the tests and by you
 only: there is no second re-read, and the closeout says so.
 
 **Done when** the re-read has an outcome and each of its findings a disposition, or the step did not apply.

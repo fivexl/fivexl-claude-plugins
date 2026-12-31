@@ -176,9 +176,9 @@ Green means that at least one check succeeded and none failed or is pending. Two
 3. **Review gate.** Run [review-gate.md](review-gate.md) on `<head-sha>`, showing item 2's findings with any question it asks. A
    pass or an answer from step 2 still counts while the head, the base branch and the merge base are the same. After a new
    `cross-review`, its open items and blocked lenses join the findings list, and its own fixes land uncommitted in the PR's worktree.
-4. **Findings list.** If non-empty, ask per item: fix or waive (offer fix all / waive all, or skip the PR). `rare` security findings come last, outside any fix all / waive all, in
-   one question, and only when the review has not asked about them already. A
-   blocked lens can be run again, waived, or the PR skipped. Merge requires every item settled. Write each answer into the review
+4. **Findings list.** If non-empty, ask per item: fix or waive (offer fix all / waive all, or skip the PR). Security findings stay outside any fix all / waive all: ask them one at a time,
+   and the `rare` ones last, all in one question. Leave out those the operator has already answered in this session. A
+   blocked lens can be run again, waived, or the PR skipped. Merge requires every item settled. Write each answer and each bot finding dropped as rare into the review
    record, when there is one: a waiver with the operator's message, and a fix with its own patch, as "While fixing" in
    [review-record.md](../cross-review/review-record.md) says. Otherwise the gate takes an approved fix for an unreviewed change.
 5. **Something to push** (approved fixes, or cross-review's uncommitted ones): make the fixes in that PR's
@@ -189,8 +189,8 @@ Green means that at least one check succeeded and none failed or is pending. Two
 6. **Nothing to push** and every item settled: ready to merge.
 
 **Round 2.** After wrap-up's own push, pin again. A head that is not the SHA you pushed, or another base branch or merge base than the gate passed, is somebody else's change: run the review gate again first. Then re-read CI and the reviewer's comments, sorted as in
-round 1. A finding that round 1 settled stays settled. Red CI: report and stop, never "merge
-anyway". Green with findings still live: ask only "merge as-is / skip PR"; there is no third push. Green
+round 1. A finding that round 1 settled stays settled, a fixed one only while the code at the new head shows the problem gone, and a dropped one only while nobody gives it a likelier tag or calls it security. Red CI: report and stop, never "merge
+anyway". Green with findings still live: ask only "merge as-is / skip PR"; there is no third push. Security findings come first, one at a time and the `rare` ones together, each with "waive / skip PR". Green
 and nothing live: ready.
 
 **Pin again last.** Repeat the three pin commands when everything has passed. If the head, the base commit or the base branch moved,
@@ -409,7 +409,7 @@ Re-derive every row from the tool, not from memory, and score it against step 1'
 | Row | Re-derived by |
 |---|---|
 | each planned PR | `gh pr view <n> --repo <owner>/<repo> --json state,mergedAt` (a refused one also carries step 8's answer) |
-| each waived or dropped (rare) finding, unreviewed change merged anyway, or merged-as-is round 2 | step 3's findings list and the review gate's answers, per PR |
+| each waived or dropped (rare) finding, unreviewed change merged anyway, or merged-as-is round 2 | the review record, step 3's sorted comments and findings list, and the review gate's answers, per PR |
 | each deploying merge | step 4's workflow read, and any precondition confirmed |
 | each planned issue | `gh issue view <n> --repo <owner>/<repo> --json state` |
 | each swept worktree and branch, per repo, with the deleted tip's SHA | `git -C <primary> worktree list --porcelain`, `git -C <primary> branch --list` |

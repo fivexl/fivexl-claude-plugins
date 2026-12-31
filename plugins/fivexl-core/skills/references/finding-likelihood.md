@@ -15,7 +15,7 @@ Copy this list into every review brief. Each finding carries one tag and names i
 
 - **The reviewer's tag stands.** Disagree with a finding by recording it as `not a defect` with a reason, never by changing its tag.
 - A reviewer that left a tag out is asked for it once. Still untagged, the finding counts as `plausible`.
-- When reviewers tag the same finding differently, the more likely tag wins.
+- When reviewers tag the same finding differently, the more likely tag wins. It is a security finding when one of them says so, or when nobody said and the definition below fits.
 - **Comments from a review bot on a pull request** usually carry no tag. Only for those, the session tags them itself, with the definitions above.
 
 ## What happens to a `rare` finding

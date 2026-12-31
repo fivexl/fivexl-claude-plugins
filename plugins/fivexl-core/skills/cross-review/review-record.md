@@ -64,7 +64,7 @@ GIT_INDEX_FILE=<stem>.index git write-tree
 and save the difference between the previous tree and the new one with the `git diff --binary` command above, as `--output=<stem>.fix-<id>.patch <previous tree> <new tree>`.
 **Read the saved patch before you record it.** It must hold your edit and nothing else; anything else was changed by somebody else in the meantime and is
 reviewed first, as above. The new tree is the previous tree of the next fix. When one change fixes two findings, both rows name the same patch.
-An edit that belongs to no finding (a doc update, a formatter run) gets its own finding row and patch, or it counts later as unreviewed.
+After each fix, update `Tree after the fixes` and the status in the record. An edit that belongs to no finding (a doc update, a formatter run) gets its own finding row and patch, or it counts later as unreviewed.
 
 Findings of the re-read continue the numbering: a new id, a new row at the end of the table, and a fix in its own `<stem>.fix-<id>.patch`. Leave the earlier patches as they are, because `wrap-up` applies them all in table order.
 
@@ -103,15 +103,18 @@ Tree after the fixes: <the last tree id; the reviewed tree when nothing was fixe
 | 1 | <file, line, what is wrong, the trigger> | likely | fixed | <stem>.fix-1.patch |
 | 2 | <...> | plausible | waived | |
 | 3 | <...> | rare | dropped (rare) | |
+| 4 | <...> | rare, security | waived | |
 
 Waiver of finding 2: "<the operator's own message>"
+Waiver of finding 4: "<the operator's own message>"
 
 ## Status
 complete
 ```
 
 - **Outcome** is `done`, `blocked` or `waived`. **Disposition** is `fixed`, `waived`, `not a defect`, `dropped (rare)` or `open`.
-- **Likelihood** is the tag from [finding-likelihood.md](../references/finding-likelihood.md), or `-` for a row that is no reviewer's finding, such as an unread file or a formatter run.
+- **Likelihood** is the tag from [finding-likelihood.md](../references/finding-likelihood.md), with `, security` added for a security finding. It is `-` for a person's pull request comment and for a row that is no
+  reviewer's finding, such as an unread file or a formatter run.
 - A **waiver**, of a finding or a blocked lens, quotes the operator's own message on a line below the table. Without that message it stays `open` or `blocked`.
 - `not a defect` needs its reason in the finding cell.
 - **Status** is `complete` only when no lens is `blocked` and no finding is `open`; otherwise `incomplete`.

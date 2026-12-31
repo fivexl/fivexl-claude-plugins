@@ -112,7 +112,7 @@ the same change, and everything it raised is settled: fixed, waived by you, not 
 - the change differs from what was reviewed in any other way;
 - the repository has neither CI nor tests to run.
 
-It stops for red CI, unresolved findings and a deploy precondition stated in the pull request. A merge can start a deployment, so write such a precondition in the pull request body.
+It stops for red CI, findings that are not settled and a deploy precondition stated in the pull request. A merge can start a deployment, so write such a precondition in the pull request body.
 
 ## The loop (`fivexl-core`)
 One loop for every change. Each step is a skill, and the output of a step feeds the next. The skills are written to work for any project:

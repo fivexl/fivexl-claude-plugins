@@ -29,7 +29,9 @@ Go through every finding, in the threads and in the conversation comments and su
 1. **Resolved thread:** skip it.
 2. **Outdated but unresolved thread:** not fixed until the code at the pull request's head shows it; until then points 4 and 5 apply. `isOutdated` only says that the lines moved.
 3. **Fixed already:** the code at the head shows it. Name the commit that answers it.
-4. **Churn:** a finding unrelated to anything the pull request changes or affects, or one that repeats a finding already fixed or waived. Name it in the report; do not chase it.
+4. **Churn:** a finding unrelated to anything the pull request changes or affects, or one that repeats a finding already waived, already fixed as point 3 shows, or, from a review bot, already recorded as `not a defect`. Name it in the report, with the recorded reason; do not chase it.
+   A row that says "fixed earlier" counts as fixed, so point 3 applies to it.
+   A security finding that was only judged `not a defect` is not churn: the operator is asked.
    A first-time finding on a file the pull request changes is **live**, also when the last push did not touch that file. So is one about a file that the pull request breaks without changing it.
 5. **Everything else is live, unless it is `rare`.** Give each untagged review bot finding a tag from [finding-likelihood.md](finding-likelihood.md). When its trigger is a claim you cannot check here, tag it as if the claim were true and say in the question that it is unconfirmed.
    A `rare` one is named in the report with its `file:line`, neither fixed nor asked about,

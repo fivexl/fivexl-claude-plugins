@@ -71,7 +71,7 @@ Another skill sends you here when its Codex consult could not run or failed (the
 
 1. **The operator refused to send code outside:** go straight to rung 3. Do not ask about, probe or call another vendor.
 2. **Cursor, on a pinned model outside the host session's family.** Not installed or not logged in: go to rung 3 without a question. Otherwise pick and probe as above (neither sends code), get consent for Cursor and the maker of that model, then run it with the brief Codex would have had.
-   Attach every file that brief names by path: the whole diff or plan, untracked files included, and the changed-file list. Label the result: "Cursor (`<model>`) stood in for Codex: `<reason>`".
+   Attach the saved review files that brief names: the whole diff or plan, untracked files included, any fix patches, and the changed-file list. Never attach a file from the working tree: it can be a symbolic link to something private. Label the result: "Cursor (`<model>`) stood in for Codex: `<reason>`".
 3. **A read-only in-session subagent** with the same brief. Label it: "in-session reviewer, same model family, not an outside read: `<reason>`".
 
 Never drop the consult silently, and never present one rung as another. If rung 3 fails as well, the consult is **blocked**.
