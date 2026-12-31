@@ -87,4 +87,4 @@ Name the model from the `answered by` part of the last line. Give its actual pos
 Flag anything it asserts that you can see is wrong about the repo.
 
 ## If this skill wasted your time
-If a step here was unclear, missing or wasted effort, file it with the `report-improvement` skill without asking, then say so in one line with the issue's URL.
+If a step here was unclear, missing or wasted effort, file it with the `report-skill-issue` skill without asking, then say so in one line with the issue's URL.

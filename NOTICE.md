@@ -49,13 +49,14 @@ This repository is licensed under [Apache-2.0](LICENSE), except the parts by oth
 These differences are on purpose. They are listed so that the next comparison with the original shows no surprises.
 
 **Not ported**
-- `goal-run`, which needs cmux and its own control program. `implement-plan` is a lighter skill written for this store. The relay mode of `handoff` went with it.
+- `goal-run`, which needs cmux and its own control program. The relay mode of `handoff` went with it. No skill replaces it: a fresh session implements the plan after the handoff.
+  Versions before 0.5.0 had a lighter skill for this, `implement-plan`.
 - `daily-status`, `sentry-triage`, `sso-elevator`, `style-review`, `teach`, the `code-simplifier` agent and the Cursor hooks. Without `style-review`, `cross-review` has no style lens and
   `pr` does not audit the pull request body.
 - The original's own import plugin (`codebase-design`, `domain-modeling`).
 - The Cursor cross-read in every review, and the question which backend runs the lenses, in `cross-review` and `grill-me`.
-- The `cursor-agent` backend of `backlog-triage`; its investigators are read-only subagents.
-- The consolidated `--from <run-dir>` mode of `report-improvement`.
+- The `cursor-agent` backend of `repo-issue-triage` (`backlog-triage` in the original); its investigators are read-only subagents.
+- The consolidated `--from <run-dir>` mode of `report-skill-issue` (`report-improvement` in the original).
 - The `allowed-tools` lists, so Claude Code asks for each command until the user allows it.
 
 **Different behaviour**
@@ -66,10 +67,10 @@ These differences are on purpose. They are listed so that the next comparison wi
 - `cross-review`, `wrap-up` and `pr` drop findings tagged `rare`, except security ones, and `cross-review` re-reads its own fixes at most once.
 - `cross-review` has a "report only" mode, writes the review record, and asks before code goes to each vendor.
 - `cursor` stands in for Codex on a pinned model from outside the session's own family, never on automatic model choice.
-- `grill-me` plans must contain test scenarios and a done criterion, because `implement-plan` refuses plans without them.
+- `grill-me` plans must contain test scenarios and a done criterion, because the session that implements the plan has not seen the interview and needs a way to prove its work.
 - `explain-change` was rewritten: one vocabulary, completion checks, a size limit.
-- `backlog-triage` groups related issues into clusters, has a path for "decline every row", and creates tracking issues after a plain search instead of through `create-issue`.
+- `repo-issue-triage` groups related issues into clusters, has a path for "decline every row", and creates tracking issues after a plain search instead of through `create-issue`.
 - `create-issue` treats the project board as an optional step.
-- `report-improvement` files only into `fivexl` repositories, treats every report as public and leaves out local details, and creates its `skill-improvement` label when it is missing.
+- `report-skill-issue` files only into `fivexl` repositories, treats every report as public and leaves out local details, and creates its `skill-improvement` label when it is missing.
 - `writing-for-agents` replaces the original's `writing-great-skills`, which its author has renamed and rewritten.
-- Every FivexL skill except `report-improvement` ends with a short line that points to it; the `fivexl-core` skills file the report without asking.
+- Every FivexL skill except `report-skill-issue` ends with a short line that points to it; the `fivexl-core` skills file the report without asking.
