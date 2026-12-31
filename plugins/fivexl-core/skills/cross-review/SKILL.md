@@ -16,8 +16,8 @@ for every command.
 
 ## Before anything else
 
-1. Read **`AGENTS.md`** (repo root). If it is missing, use **`README.md`** as the project contract. Follow
-   every rule stated there.
+1. Read **`AGENTS.md`** and **`CLAUDE.md`** in the repo root, whichever exist; `README.md` only when both are missing. They are the
+   project contract: follow every rule stated there.
 2. Identify the **change set**: prefer `git diff`, `git status` and the user's stated scope. Lenses focus on
    **touched or logically related** files unless the user asks for a wider audit. For uncommitted work that is
    `git diff HEAD` plus `git ls-files --others --exclude-standard` for untracked files; a plain `git diff`
@@ -25,11 +25,12 @@ for every command.
 3. If the work needs a worktree, enter it now, before the next step.
 4. **Save the change set** as [review-record.md](review-record.md) says ("Before the review"). Everyone below reviews that saved patch, and `wrap-up` later
    compares against it. The record lives outside the repository, so it is written in report-only mode as well.
+5. **An earlier `cross-review` of this change in this session:** read its record now, for "Settled earlier" in step 2. Leave it out of the briefs, so the reviewers stay un-framed.
 
 **A change that spans two repositories** gets one record and one patch per repository. Every lens gets both patches and both absolute paths. The cross-read is one
-consult over both: its working root is one repository, and the brief names the absolute path of the other repository and of its patch (with Cursor, attach both patches).
+consult over both: its working root is one repository, and the brief names the absolute path of the other repository, of both patches and of both file lists (with Cursor, attach them all).
 
-**Done when** the contract file is read, the change set is listed and its patch is saved.
+**Done when** the contract files are read, and the patch and the changed-file list are saved.
 
 ## 1. Launch the review lenses and the cross-read
 
@@ -48,6 +49,11 @@ Give every lens the same **behavior contract**:
 - Return one of: concrete findings, safe fixes to apply, blocked decisions for the user, or an explicit
   `no findings`.
 
+Every brief, the cross-read's included, also carries:
+
+- **The four likelihood tags**, copied from [finding-likelihood.md](../references/finding-likelihood.md), "The tags". Each finding gets one tag, judged for this repository, and names its trigger.
+- **The path of the changed-file list.** The reviewer ends with the listed files whose changes it did not read, or `all files read`.
+
 Lenses are **read-only**: use a read-only subagent type where available so reviews do not race on writes, and
 brief each to reply with its findings inline. You, the parent, apply edits after merging. Name the change
 scope, the path of the saved patch and the specific worry each lens is aimed at.
@@ -63,7 +69,8 @@ framing nor your model family's blind spots. Brief it deliberately **un-framed**
 is meant to do, not your reading of it. Your lens selection is your blind spot, so the cross-read is the only
 pass over the diff that selection cannot bias.
 
-Run it as the `codex` skill says, with the saved patch on stdin. That skill also defines a **failed** consult; an empty answer is a failure, never `no findings`.
+Run it as the `codex` skill says, with the absolute paths of the saved patch and the changed-file list in the prompt file. It is a review call, so that skill's verdict line applies. That skill also
+defines a **failed** consult, which never means `no findings`.
 When Codex is missing or failed, or the operator refused, follow "Standing in for Codex" in the [`cursor`](../cursor/SKILL.md) skill.
 Never drop the cross-read silently.
 
@@ -84,23 +91,30 @@ Consolidate into one structured summary:
 - **Safe fixes applied** (or queued): behavior-preserving refactors, docs, and removals of dead code
   **verified** unused.
 - **Proposed but blocked** (needs the user): any change that would alter logic, API contracts or observable
-  outputs.
+  outputs, and every security finding.
+- **Dropped as rare**: one line each, with `file:line`.
+- **Files nobody read**: compare the reviewers' lists of unread files. Send a file that no reviewer read back to one of them, once. Still unread, it gets an `open` row.
 - **Docs/test/demo gaps** with concrete file paths and suggested edits.
 
 Deduplicate overlapping advice across the lenses and the cross-read. Where the cross-read and the lenses disagree,
 surface the disagreement rather than averaging it away: two independent reads splitting on the same code is
 signal.
 
-Give every finding an id and a row in the record, those you judge to be no defect included.
+**Likelihood** follows [finding-likelihood.md](../references/finding-likelihood.md): the reviewer's tag stands, and `rare` findings are dropped, except security ones.
 
-**Done when** every lens and the cross-read has an outcome, and every finding a row, in the summary and the record.
+**Settled earlier.** A finding that the earlier record of this change already settled stays settled, unless the difference between that record's `Tree after the fixes` and the new reviewed tree touches it.
+Its new row repeats the old disposition and waiver quote. One that was `fixed` becomes `not a defect`, with the reason "fixed earlier" and the earlier record's path, because its patch is already in the code.
+
+Give every finding an id and a row in the record, those you judge to be no defect or drop included.
+
+**Done when** every lens and the cross-read has an outcome, every finding has a tag and a row, and every changed file was read or has an `open` row.
 
 ## 3. Apply fixes
 
 **Report-only mode.** If the user asked for findings only ("report only", "don't apply", "don't change anything"), skip this step:
-list the safe fixes as **proposed, not applied**, change no file in the repository, leave their rows `open`, and say in the closeout that this was report-only. Never apply fixes the user ruled out.
+list the safe fixes as **proposed, not applied**, change no file in the repository, leave their rows `open` (`rare` ones are still dropped), and say in the closeout that this was report-only. Never apply fixes the user ruled out.
 
-Otherwise implement the **safe** items yourself in the main session:
+Otherwise implement the **safe** items yourself in the main session. Dropped findings are left alone, and security findings wait for step 4.
 
 - One finding at a time, saving each fix as its own patch ([review-record.md](review-record.md), "While fixing").
 - Preserve behavior. Run **tests** when a command exists (`AGENTS.md`, `package.json`, `Makefile`, CI). If
@@ -114,7 +128,7 @@ the user.
 
 ## 4. User decisions
 
-Anything that needs **logic or product** judgment is the user's, and so is every blocked lens. In report-only mode list them and go to step 5.
+Anything that needs **logic or product** judgment is the user's, and so is every blocked lens, security finding and unread file. In report-only mode list them and go to step 6.
 
 Otherwise say how many there are, then ask them **one at a time**, most severe first, and wait for the answer before the next. Each question stands on its own: the file, what happens
 today, what each option makes happen instead, a concrete example of the difference, and your recommendation. Never ask the user to answer by number or to look something up.
@@ -123,14 +137,27 @@ today, what each option makes happen instead, a concrete example of the differen
 - **Leave it:** the finding or lens is `waived`, and the record quotes the user's message.
 - No answer: it stays `open` or `blocked`.
 
+After these, put all `rare` security findings into **one question**, as [finding-likelihood.md](../references/finding-likelihood.md) says.
+
 A check you run or hand to the user never prints a live secret. Rewrite a command whose output is a token, password or key so that it shows the behaviour without the value.
 
 **Done when** every decision is answered or recorded as open.
 
-## 5. Closeout
+## 5. Re-read the fixes, once
 
-Finish the record: every lens outcome, every disposition, the waiver quotes and the status. Then give a short summary: what was fixed (or proposed, in report-only
-mode), what remains user-owned, and whether tests ran (command and result).
+Run this step only when a fix from step 4 changed what the code does, and no earlier review of this change in this session had its re-read. Otherwise go to step 6.
+
+Send **one** consult, Codex or its stand-in as in step 1, over those fixes only. The brief names their `<stem>.fix-<id>.patch` files by absolute path, what each is meant to do, and the files they touch as the changed-file list. The lenses do not run again.
+
+Record it as the lens `re-read`. Its findings go through steps 2 to 4 with **new ids, rows and patches**, so the review gate of `wrap-up` can still rebuild the tree. Their fixes are checked by the tests and by you
+only: there is no second re-read, and the closeout says so.
+
+**Done when** the re-read has an outcome and each of its findings a disposition, or the step did not apply.
+
+## 6. Closeout
+
+Finish the record: every lens outcome, every disposition, the waiver quotes, the tree after the fixes and the status. Then give a short summary: what was fixed (or proposed, in report-only
+mode), what was dropped as rare (one line each, `file:line`), what remains user-owned, which fixes no outside reviewer saw because they came after the re-read, and whether tests ran (command and result).
 
 The last line of the output is `Review record: <absolute path>`, with every path on that line when there are two.
 

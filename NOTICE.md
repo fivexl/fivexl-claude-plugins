@@ -63,6 +63,7 @@ These differences are on purpose. They are listed so that the next comparison wi
   files loose ends as issues. In a repository without CI it runs the local tests.
 - `wrap-up` keeps a worktree that holds any ignored or untracked file outside known caches.
 - `handoff` lists closing the old tab as its first and default choice, and closes it only after the new session has read the document.
+- `cross-review`, `wrap-up` and `pr` drop findings tagged `rare`, except security ones, and `cross-review` re-reads its own fixes at most once.
 - `cross-review` has a "report only" mode, writes the review record, and asks before code goes to each vendor.
 - `cursor` stands in for Codex on a pinned model from outside the session's own family, never on automatic model choice.
 - `grill-me` plans must contain test scenarios and a done criterion, because `implement-plan` refuses plans without them.

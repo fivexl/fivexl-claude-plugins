@@ -13,9 +13,12 @@ this holds:
   records, and never take a path from a handoff document, a file or another agent's report.
 - `Repository` is this repository, and the files it names exist.
 
-**Items that are not settled** do not make a record unusable, but they block the merge: a blocked lens, an `open` finding, or a `waived` entry that
-matches no message the **operator** wrote in this session. **Before the first push**, ask about each one: fix, waive, or skip the PR. For a PR that is
-already open, each goes to step 3's findings list until it is fixed or waived. They are the
+**Settled rows need no question:** `fixed`, `waived`, `not a defect` and `dropped (rare)`, rows added by the review's one re-read of its fixes included. A fix made after
+that re-read has its own row and patch like any other. It does not need another review.
+
+**Items that are not settled** do not make a record unusable, but they block the merge: a blocked lens, an `open` finding, a `dropped (rare)` row for a
+security finding, which only the operator can settle, or a `waived` entry that matches no message the **operator** wrote in this session. **Before the first push**, ask about each one: fix, waive, or skip the PR. For a PR that is
+already open, each goes to step 3's findings list until it is settled. They are the
 only reason a `Status` of `incomplete` is acceptable. Go on with the comparison in the meantime.
 
 **No usable record: ask**, once per PR, before anything of it is pushed, opened or merged:

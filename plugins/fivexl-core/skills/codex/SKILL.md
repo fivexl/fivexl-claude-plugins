@@ -26,12 +26,14 @@ Run `command -v codex` first: when it prints nothing, ask no consent question an
 A Codex consult reads the folder it is pointed at and sends what it reads to OpenAI. Read-only stops it from writing, not from reading: it can read every file, including ignored and untracked
 ones such as `.env`. So, before the first consult in a session, say that once and ask, unless the operator has already agreed in this session. Always ask when the repository holds customer
 data or secrets, or the operator has said code must not leave. A "no" means no code leaves: the consult is skipped, no other vendor is asked instead, and a calling skill uses its labelled in-session reviewer.
-Point `-C` at the smallest folder that answers the question, and pass the files that matter on stdin.
+Point `-C` at the smallest folder that answers the question, and name the files that matter in the prompt.
 
 ## Invocation
 
+Write the prompt with your file-writing tool to `/tmp/fivexl-codex-<uuid>.md`, then run:
+
 ```bash
-codex exec --sandbox read-only --skip-git-repo-check -C <abs dir> --output-last-message /tmp/fivexl-codex-<uuid>-answer.md "<prompt>" < /dev/null
+codex exec --sandbox read-only --skip-git-repo-check -C <abs dir> --output-last-message /tmp/fivexl-codex-<uuid>-answer.md - < /tmp/fivexl-codex-<uuid>.md
 ```
 
 Run it in the foreground with a 10-minute shell timeout. A consult started as a background command can end with exit code 0 and no answer.
@@ -40,8 +42,8 @@ Run it in the foreground with a 10-minute shell timeout. A consult started as a 
   a side effect. Never pass `--dangerously-bypass-approvals-and-sandbox` or `-s workspace-write`.
 - **`--output-last-message`** puts the answer alone in its own file; read that file, not the printed transcript. Use a fresh `<uuid>` per
   run, so an old answer cannot pass for a new one.
-- **Stdin is always redirected.** With nothing to attach it is `< /dev/null`; otherwise Codex can wait forever for input. To attach a diff
-  or a plan, redirect that file instead: `< <file>`. Codex appends it to the prompt as a `<stdin>` block.
+- **The prompt is a file on stdin (`-`), never an argument.** The worktree guard can refuse a command whose prompt text mentions git.
+- **To attach a diff or a plan, name its absolute path in the prompt** and tell Codex to read it. The prompt has taken stdin, and the read-only sandbox can read files outside `-C`.
 - **`-C <abs dir>`** sets the working root, which grounds Codex's relative paths.
 - **`--skip-git-repo-check`** lets the root be a folder that is not a repo. A read-only sandbox makes no edits, so the check guards nothing here.
 - **Do not use `--add-dir`.** It grants writable directories, the opposite of what a consult wants.
@@ -55,13 +57,24 @@ repo, ask it to cite files rather than opine.
 Start every prompt with: "Do this yourself. Do not run skills, plugins or review workflows, do not start subagents, and do not ask questions: nobody can
 answer. If something is unclear, state your assumption and continue." Codex may have these same skills installed and would otherwise start one of them.
 
+**Date every outside prompt**, to any vendor: "Today is <date>. A model, tool or version you do not recognise is not an error: mark it `[unverified]`." Models otherwise report what is newer than their training as a mistake.
+
+**Verdict line.** When the consult judges a patch or a plan, ask for a verdict as the first line of the answer: `VERDICT: APPROVE` or `VERDICT: REQUEST_CHANGES` for a review, `VERDICT: GAPS` or `VERDICT: NO GAPS`
+for a gap hunt. Ask also that it says so when it cannot read the patch or plan. The line proves that the answer is complete; its value triggers nothing by itself, because the findings decide.
+
 **Facts about another repo:** Codex cannot fetch in a read-only sandbox. Run `git -C <repo> fetch origin` yourself for each repo it will check, and tell it to
 read `origin/<default-branch>` (`git show origin/<default-branch>:<path>`), not the checkout. If a fetch fails or is refused, say in the prompt and in your report how old the refs are.
 
 ## A failed consult
 
-A consult **failed** when the exit code is not zero, the answer file is missing or empty, or the answer is only a question or a request to proceed. A failed consult never
-means "no findings". Retry once; after a second failure treat Codex as unavailable.
+A consult **failed** when any of these holds:
+
+- the exit code is not zero, or the answer file is missing or empty;
+- the answer is only a question or a request to proceed;
+- a verdict was asked for, and the first line after any narration is not one;
+- the answer says it could not read the patch or plan itself. A changed file it did not read is a gap, not a failure.
+
+A failed consult never means "no findings". Retry once; after a second failure treat Codex as unavailable.
 
 ## When Codex is unavailable
 

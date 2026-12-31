@@ -27,7 +27,7 @@ Load `fivexl-import:writing-for-agents` before you write or edit a skill (if it 
 - One skill, one task. Examples use placeholders such as `acme/api`.
 - Never guess a value (an address, an account id, a name): ask.
 - Anything with side effects (pushing, merging, changing settings) shows the exact command and gets a yes first. Two exceptions: `report-improvement` files public issues in this repository without asking, and typing `/wrap-up` authorises publishing,
-  merging and cleanup when `cross-review` finished in the same session over that change and every item it raised was fixed or waived. In every other case `/wrap-up` asks.
+  merging and cleanup when `cross-review` finished in the same session over that change and every item it raised is settled (fixed, waived, not a defect, or dropped as rare). In every other case `/wrap-up` asks.
 - A skill can call only an automatic skill. For a "you run it" skill, tell the operator to type it.
 
 ## Before every commit
