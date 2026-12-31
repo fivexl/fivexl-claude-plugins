@@ -96,6 +96,7 @@ There are two ways a skill starts, and the table above says which one each skill
 - **Automatic:** you do not type anything. Claude loads the skill itself when your request matches the skill's description. For example, asking "what does this change do?"
   loads `explain-change`. These skills are meant to be safe to start on their own: they read and advise. Three do a little more, by design:
   - `cross-review` applies safe, behaviour-preserving fixes after it has merged its findings. Ask for "report only" to get findings alone.
+    Reviewers tag how likely each finding is in your repository. A `rare` one is only listed, unless it is about security: then you are asked.
   - `handoff` starts a new session and closes the old tab, after you choose that. When the new session starts with a "you run it" skill, the question names the command, so your choice starts it.
   - `report-improvement` files a public issue or comment in this skills repository, without local details, and creates its `skill-improvement` label when missing.
 
@@ -105,13 +106,13 @@ The rule of thumb: if a skill could change something you did not ask for, it is 
 
 ### What typing `/wrap-up` allows
 Typing it is your yes to push, merge and clean up, including deleting the remote branch of a pull request it merged. That holds only when `cross-review` finished in the same session over
-the same change, and everything it raised was fixed or waived by you. Fixes for the review's own findings and a clean rebase do not need a second review. It asks you first when:
+the same change, and everything it raised is settled: fixed, waived by you, not a defect, or dropped as rare. Fixes for the review's own findings and a clean rebase do not need a second review. It asks you first when:
 
 - there was no such review, for example because you started a new session after it;
 - the change differs from what was reviewed in any other way;
 - the repository has neither CI nor tests to run.
 
-It stops for red CI, unresolved findings and a deploy precondition stated in the pull request. A merge can start a deployment, so write such a precondition in the pull request body.
+It stops for red CI, findings that are not settled and a deploy precondition stated in the pull request. A merge can start a deployment, so write such a precondition in the pull request body.
 
 ## The loop (`fivexl-core`)
 One loop for every change. Each step is a skill, and the output of a step feeds the next. The skills are written to work for any project:

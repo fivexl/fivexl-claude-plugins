@@ -59,10 +59,11 @@ bash <script> run --workspace <abs dir> --model <id> --answer /tmp/fivexl-cursor
 - **Attach what it must judge:** the diff, the plan. Do not ask it to run `git diff`: its shell can be blocked in read-only mode. `--attach` can be repeated or left out.
 - **`--workspace`** is the smallest folder that answers the question. The model can read everything in it.
 - The prompt must stand on its own: the question, the constraints and what a useful answer looks like. Tell it not to run skills or workflows and not to ask questions.
+  Add the date sentence and, for a review or gap hunt, the verdict line, both from "Writing the prompt" in the [`codex`](../codex/SKILL.md) skill.
 - **Read-only here means the model declines to write** (`--mode ask`); the operating system does not block it, as it does for Codex. Check `git status` afterwards when the workspace is a repository.
 
 The last line is `ok <id>: answered by <model>: <answer file>`, or `failed|empty|timed-out <id>: <reason>` with exit code 1.
-Anything but `ok` is a **failed consult**, and so is an answer that is only a question. Neither ever means "no findings". Retry once, then report it as failed.
+Anything but `ok` is a **failed consult**, and so is an `ok` answer that "A failed consult" in the [`codex`](../codex/SKILL.md) skill rules out, such as a review without its verdict line. Neither ever means "no findings". Retry once, then report it as failed.
 
 ## Standing in for Codex
 
@@ -70,7 +71,7 @@ Another skill sends you here when its Codex consult could not run or failed (the
 
 1. **The operator refused to send code outside:** go straight to rung 3. Do not ask about, probe or call another vendor.
 2. **Cursor, on a pinned model outside the host session's family.** Not installed or not logged in: go to rung 3 without a question. Otherwise pick and probe as above (neither sends code), get consent for Cursor and the maker of that model, then run it with the brief Codex would have had.
-   Attach the whole diff or plan, untracked files included. Label the result: "Cursor (`<model>`) stood in for Codex: `<reason>`".
+   Attach the saved review files that brief names: the whole diff or plan, untracked files included, any fix patches, and the changed-file list. Never attach a file from the working tree: it can be a symbolic link to something private. Label the result: "Cursor (`<model>`) stood in for Codex: `<reason>`".
 3. **A read-only in-session subagent** with the same brief. Label it: "in-session reviewer, same model family, not an outside read: `<reason>`".
 
 Never drop the consult silently, and never present one rung as another. If rung 3 fails as well, the consult is **blocked**.

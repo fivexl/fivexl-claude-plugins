@@ -39,11 +39,13 @@ grok --prompt-file /tmp/fivexl-grok-<uuid>.md --cwd <abs dir> --tools read_file,
 - Add `-m <id>` only when the user names a model; `grok models` lists them.
 
 The prompt must stand on its own: the question, the constraints and what a useful answer looks like. Tell it not to run skills or workflows and not to ask questions.
+Add the date sentence and, for a review or gap hunt, the verdict line, both from "Writing the prompt" in the [`codex`](../codex/SKILL.md) skill.
 
 ## Reading the output
 
 - The answer is `text`. It can start with narration ("I'll read the plan..."); read past it. The model that answered is the key of `modelUsage`.
 - Success is exit code 0 **and** `"stopReason":"end_turn"` **and** a `text` that answers. Anything else is a **failed consult**, never "no findings".
+  So is a `text` that "A failed consult" in the [`codex`](../codex/SKILL.md) skill rules out, such as a review without its verdict line.
 - `Error: max turns reached` means the turn limit cut it off: relay what `text` holds and say so.
 
 ## When Grok is unavailable

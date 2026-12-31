@@ -24,7 +24,7 @@ so a recipe written once works in and out of a worktree.
 
 - **Name the repository in every `gh` call** (`--repo <owner>/<repo>`). In a clone of a fork, `gh` resolves to the fork, not to the upstream repository, and a call without
   `--repo` reads or changes the wrong one.
-- **Exception to "no redirects":** `codex exec` always gets its stdin from a redirect, `< <file>` or `< /dev/null`. The guard accepts both. Nothing else uses `<`.
+- **Exception to "no redirects":** `codex exec` gets its prompt from a redirect, `- < <prompt-file>`. The guard accepts it. Nothing else uses `<`.
 - **Exception to "no variables":** `GIT_INDEX_FILE=<abs path> git ...`, written in front of one git command, makes that command use a scratch index instead of the real one.
   The guard accepts it. `cross-review` uses it to save what it reviewed.
 

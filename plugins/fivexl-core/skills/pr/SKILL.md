@@ -128,7 +128,7 @@ If the branch already exists remotely, `git push`. Never force-push.
 ## 8. Wait for CI and check results
 
 - If the repo has no CI configuration (`.github/workflows/`, `.gitlab-ci.yml`, `.circleci/`, `Jenkinsfile`,
-  `.travis.yml`), skip waiting and go to step 10.
+  `.travis.yml`), skip the waiting and go on with the review comments below.
 - Otherwise wait for checks, then take the verdict from JSON. A shell hook may rewrite `gh pr checks` text
   into pass/fail counts that cannot express `cancelled`, `skipped`, `neutral` or `timed_out`, so use
   `--watch` to wait and `statusCheckRollup` to decide:
@@ -140,44 +140,30 @@ If the branch already exists remotely, `git push`. Never force-push.
   ```
   Read each entry's name (`name`, else `context`), `status`, and conclusion (`conclusion`, else `state`).
 - If CI fails, investigate: `gh run view <run-id> --log-failed`.
-- **Check for automated review comments**, which run on each commit:
-  ```bash
-  gh pr view <number> --repo <owner>/<repo> --comments
-  ```
-  ```bash
-  gh api repos/<owner>/<repo>/pulls/<number>/comments
-  ```
-  Read all feedback and address it. If anything needs fixing, go to step 9.
+- **Check for review comments**; automated reviewers run on each commit. Read and sort them as [review-threads.md](../references/review-threads.md) says.
+  Comments that could not all be read: report and stop. A live finding needs a fix or an answer from the user: go to step 9, and so does failed CI. Go to step 10 only when CI is green or absent and nothing is open.
 
 ## 9. Apply fixes and iterate
 
-If CI fails or automated reviewers left comments that need changes:
+If CI fails, or a live finding needs a fix or an answer:
 1. Identify the failing check and read its logs, or read the comments.
+   Ask the user about a finding whose fix would change intended behaviour, and about every security finding: one at a time, the `rare` ones together in one question.
 2. Fix the code.
 3. Re-run pre-commit hooks and tests.
 4. Commit the fixes as in step 5 (signed where required, message written to a file first) and push.
 5. Wait for CI again and re-read the verdict from `statusCheckRollup`, never from `gh pr checks` text.
-6. **Re-check for new automated review comments after every push.** Reviewers run on each commit and may
+6. **Read all review comments again after every push**, as in step 8, people's included. Automated reviewers run on each commit and may
    raise new points.
 
 Repeat **at most twice**, then report what is still open and stop. "Until no unresolved suggestions" is not
 an exit condition: the reviewer re-runs on every push and does not converge. It re-posts findings already
-fixed, rebased onto current line numbers, and raises new ones against files the push never touched.
+fixed, moved to current line numbers, so a new line number is not evidence that a finding is still live.
 
-Before a comment earns another round, check it against what the push changed:
-```bash
-git diff --name-only <previous head sha> HEAD
-```
-- Against a file this push did not change: churn. Name it; do not chase it.
-- Already fixed in an earlier commit of this PR: answered by that commit. A line number is not evidence the
-  finding is still live.
-- Live, and against code this push changed: fix it, within the two-round bound.
-
-**Done when** CI is green and every remaining comment is addressed or named as churn.
+**Done when** CI is green and every review finding is settled, answered or named as churn, or the two rounds are used up, what is open is reported, and the skill ends here without step 10.
 
 ## 10. Merge or wait for reviews
 
-Ask the user: "All checks have passed. Merge now, or wait for human reviews?"
+Ask the user: "All checks have passed. Merge now, or wait for human reviews?" In a repo without CI, say "This repo has no CI" instead of the first sentence.
 
 - **Merge now** (if branch protection allows): confirm the strategy (squash, merge or rebase), then
   ```bash

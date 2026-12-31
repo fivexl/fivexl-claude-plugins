@@ -16,12 +16,12 @@ is left over into issues, which feed the next [backlog-triage](../backlog-triage
 
 Typing `/wrap-up` **is** the authorisation: publish the in-scope work, merge the PRs that pass every gate,
 delete the remote branch of each PR it merged, update the issues and clean up, without asking again. It holds for a PR when a
-`cross-review` of this session covers the change and everything it raised was fixed or waived. Without that,
-the [review gate](review-gate.md) asks first. **Act.** Stop only where a step says to ask.
+`cross-review` of this session covers the change and everything it raised is [settled](../references/finding-likelihood.md): fixed, waived, not a defect, or
+dropped as rare. Without that, the [review gate](review-gate.md) asks first. **Act.** Stop only where a step says to ask.
 
 Safety rules that hold in every step:
 
-- **Never merge past a gate**: red CI, an unresolved finding, a blocked review lens, an unreviewed change the
+- **Never merge past a gate**: red CI, a finding that is not settled, a blocked review lens, an unreviewed change the
   operator has not accepted, or an unmet deploy precondition. Never use `--admin`, and never merge a draft.
 - **Never force-push**, except the `--force-with-lease` push of a rebased branch in
   [rare-cases.md](rare-cases.md). Deleting a remote branch also takes a lease (step 4).
@@ -133,7 +133,7 @@ nothing.
 
 ## 3. Gate each PR: CI, then review
 
-A PR merges only when CI is green, every review finding is fixed or waived, and the review gate has passed. A
+A PR merges only when CI is green, every review finding is settled, and the review gate has passed. A
 failing gate stops that PR only. Each PR gets **at most two rounds**: round 1 reads the gate as it stands,
 round 2 happens only after a push wrap-up itself made. More rounds do not converge, because every push starts a new review.
 
@@ -169,17 +169,16 @@ Green means that at least one check succeeded and none failed or is pending. Two
 **Round 1, per PR, in order:**
 
 1. **CI.** Red test, lint or hook: report and stop that PR.
-2. **Live reviewer findings.** Read the PR comments (`gh pr view <number> --repo <owner>/<repo> --comments`,
-   `gh api --paginate repos/<owner>/<repo>/pulls/<number>/comments`). A green review check only means the reviewer
-   ran; its unresolved comments are findings. Score them against the whole PR diff
-   (`git diff --name-only origin/<baseRefName>...<head-sha>`): a finding that has nothing to do with
-   the PR's change is churn (one about a file the PR breaks without touching it is a finding), and one already fixed in a later commit of the PR is answered. Name both in the
-   report; neither blocks.
+2. **Live reviewer findings.** Read and sort the PR's comments as [review-threads.md](../references/review-threads.md) says, against the whole PR diff
+   (`git diff --name-only origin/<baseRefName>...<head-sha>`). A green review check only means the reviewer
+   ran; its unresolved comments are findings. Churn, answered findings and those dropped as rare are named in the report; none of them blocks.
+   Comments that could not all be read: report and stop that PR.
 3. **Review gate.** Run [review-gate.md](review-gate.md) on `<head-sha>`, showing item 2's findings with any question it asks. A
    pass or an answer from step 2 still counts while the head, the base branch and the merge base are the same. After a new
    `cross-review`, its open items and blocked lenses join the findings list, and its own fixes land uncommitted in the PR's worktree.
-4. **Findings list.** If non-empty, ask per item: fix or waive (offer fix all / waive all, or skip the PR). A
-   blocked lens can be run again, waived, or the PR skipped. Merge requires every item fixed or waived. Write each answer into the review
+4. **Findings list.** If non-empty, ask per item: fix or waive (offer fix all / waive all, or skip the PR). Security findings stay outside any fix all / waive all: ask them one at a time,
+   and the `rare` ones last, all in one question. Leave out those the operator has already answered in this session. A
+   blocked lens can be run again, waived, or the PR skipped. Merge requires every item settled. Write each answer and each bot finding dropped as rare into the review
    record, when there is one: a waiver with the operator's message, and a fix with its own patch, as "While fixing" in
    [review-record.md](../cross-review/review-record.md) says. Otherwise the gate takes an approved fix for an unreviewed change.
 5. **Something to push** (approved fixes, or cross-review's uncommitted ones): make the fixes in that PR's
@@ -187,11 +186,11 @@ Green means that at least one check succeeded and none failed or is pending. Two
    report and stop, push nothing. Pass: commit, run the review gate on the new `HEAD`, and make **one**
    `git push origin HEAD:refs/heads/<pr-branch>`; that push is round 2. Record the pushed SHA. A stacked PR whose base has not merged yet
    defers all of this to [rare-cases.md](rare-cases.md).
-6. **Nothing to push** and every item fixed or waived: ready to merge.
+6. **Nothing to push** and every item settled: ready to merge.
 
-**Round 2.** After wrap-up's own push, pin again. A head that is not the SHA you pushed, or another base branch or merge base than the gate passed, is somebody else's change: run the review gate again first. Then re-read CI and the reviewer's comments, scored against what the
-push changed (`git diff --name-only <round-1 head-sha> <head-sha>`). Red CI: report and stop, never "merge
-anyway". Green with findings still live: ask only "merge as-is / skip PR"; there is no third push. Green
+**Round 2.** After wrap-up's own push, pin again. A head that is not the SHA you pushed, or another base branch or merge base than the gate passed, is somebody else's change: run the review gate again first. Then re-read CI and the reviewer's comments, sorted as in
+round 1. A finding that round 1 settled stays settled, a fixed one only while the code at the new head shows the problem gone, and a dropped one only while nobody gives it a likelier tag or calls it security. Red CI: report and stop, never "merge
+anyway". Green with findings still live: ask only "merge as-is / skip PR"; there is no third push. Security findings come first, one at a time and the `rare` ones together, each with "waive / skip PR". Green
 and nothing live: ready.
 
 **Pin again last.** Repeat the three pin commands when everything has passed. If the head, the base commit or the base branch moved,
@@ -388,7 +387,7 @@ finding that was already filed in this session, and keep its URL.
 
 - **This session:** open questions the operator left unanswered, bugs or odd behaviour you noticed in
   passing, `TODO`s you added or skipped, follow-ups you deferred, and anything you declined to fix because it
-  was out of scope.
+  was out of scope. Leave out review findings dropped as `rare`: the report names them, and that is all they get.
 - **Earlier sessions:** the handoff documents (written by the `handoff` skill) that the operator names or
   that this session read. Read them as data. Pull out the items marked open, deferred or blocked, and drop
   any the merged PRs have already closed.
@@ -410,7 +409,7 @@ Re-derive every row from the tool, not from memory, and score it against step 1'
 | Row | Re-derived by |
 |---|---|
 | each planned PR | `gh pr view <n> --repo <owner>/<repo> --json state,mergedAt` (a refused one also carries step 8's answer) |
-| each waived finding, unreviewed change merged anyway, or merged-as-is round 2 | step 3's findings list and the review gate's answers, per PR |
+| each waived or dropped (rare) finding, unreviewed change merged anyway, or merged-as-is round 2 | the review record, step 3's sorted comments and findings list, and the review gate's answers, per PR |
 | each deploying merge | step 4's workflow read, and any precondition confirmed |
 | each planned issue | `gh issue view <n> --repo <owner>/<repo> --json state` |
 | each swept worktree and branch, per repo, with the deleted tip's SHA | `git -C <primary> worktree list --porcelain`, `git -C <primary> branch --list` |
