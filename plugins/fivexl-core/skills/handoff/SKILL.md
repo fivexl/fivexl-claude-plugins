@@ -111,7 +111,7 @@ Then build the list, reading all JSON directly:
 bash <skill base dir>/../../scripts/handoff-continue.sh reset|new-tab "<document>" "<start directory>" "<short tab title>" "<first prompt>"
 ```
 
-Leave out the last argument for the default prompt. Then act on what it prints:
+Leave out the last argument for the default prompt. When Remote Control is connected in this session, the script starts the new one with `--remote-control`; it is a separate remote session with its own link. Then act on what it prints:
 
 - `started <surface>`: report the document and the tab, then stop working. The new session owns the work. A reset that succeeds closes this tab, so nothing after it runs.
 - `still open` (exit 5): the new session runs in the named tab. Report it and ask the operator to close this tab by hand. Give no paste line.

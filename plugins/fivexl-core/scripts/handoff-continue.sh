@@ -7,6 +7,8 @@
 #   reset    the same, then close this tab, which ends this session (`claude --resume` restores it)
 #   command  print the line to paste into a terminal; opens nothing
 #
+# Remote Control connected in this session is turned on in the new one too, in every mode.
+#
 # Prints `started <surface>`, or `failed|unknown: <reason>` then `paste: <line>`; new-tab and reset
 # also log each status line to <doc minus .md>.continue.log.
 # Exit: 0 started or printed, 1 failed, 2 bad arguments (nothing opened), 3 unknown (may have
@@ -46,7 +48,11 @@ limit="${FIVEXL_CONTINUE_TIMEOUT:-180}" # tests shorten it
 # zsh's extendedglob then treats as a pattern.
 sq() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
 # No --session-id here: the id of a session that did start cannot be used a second time.
-line="cd $(sq "$start") && claude $(sq "$prompt")"
+# Claude Code sets this variable only while Remote Control is connected. The flag goes last: it takes
+# an optional name and would swallow a prompt that follows it.
+remote=""
+[[ -n "${CLAUDE_CODE_BRIDGE_SESSION_ID:-}" ]] && remote=" --remote-control"
+line="cd $(sq "$start") && claude $(sq "$prompt")$remote"
 
 if [[ "$mode" == command ]]; then
   echo "$line"
@@ -120,7 +126,7 @@ new="$(printf '%s' "$out" | sed -n 's/^OK \(surface:[0-9][0-9]*\).*/\1/p')"
 
 deadline 10 cmux reorder-surface --surface "$new" --after "$self" --workspace "$workspace" >/dev/null 2>&1
 deadline 10 cmux send --surface "$new" --workspace "$workspace" \
-  "cd $(sq "$start") && claude --session-id $session $(sq "$prompt")"$'\n' >/dev/null ||
+  "cd $(sq "$start") && claude --session-id $session $(sq "$prompt")$remote"$'\n' >/dev/null ||
   paste_and_exit 3 "unknown: send to $new timed out or failed; look at that tab before pasting"
 deadline 10 cmux rename-tab --surface "$new" --workspace "$workspace" "$title" >/dev/null 2>&1
 
